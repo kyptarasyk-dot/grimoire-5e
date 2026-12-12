@@ -3,13 +3,13 @@
 
 /* ---------- Словники ---------- */
 const CLS = { barbarian: 'Варвар', bard: 'Бард', cleric: 'Клірик', druid: 'Друїд', fighter: 'Воїн', monk: 'Монах', paladin: 'Паладин', ranger: 'Слідопит', rogue: 'Пройдисвіт', sorcerer: 'Чаротворець', warlock: 'Чорнокнижник', wizard: 'Чарівник' };
-const SUB = { berserker: 'Шлях берсерка', lore: 'Колегія знань', life: 'Домен життя', land: 'Коло землі', champion: 'Чемпіон', 'open-hand': 'Шлях відкритої долоні', devotion: 'Клятва відданості', hunter: 'Мисливець', thief: 'Злодій', draconic: 'Драконячий родовід', fiend: 'Покровитель: Диявол', evocation: 'Школа втілення' };
+const SUB = Object.fromEntries(Object.entries(SRD.sub).map(([k, v]) => [k, v.uk]));
 const SUBLVL = { cleric: 1, sorcerer: 1, warlock: 1, druid: 2, wizard: 2 }; // решта обирає підклас на 3 рівні
-const LAND = { arctic: 'Арктика', coast: 'Узбережжя', desert: 'Пустеля', forest: 'Ліс', grassland: 'Рівнина', mountain: 'Гори', swamp: 'Болото' };
+const LAND = { arctic: 'Арктика', coast: 'Узбережжя', desert: 'Пустеля', forest: 'Ліс', grassland: 'Рівнина', mountain: 'Гори', swamp: 'Болото', underdark: "Підзем'я" };
 const SCHOOL = { evocation: 'Втілення', illusion: 'Ілюзія', necromancy: 'Некромантія', abjuration: 'Огородження', enchantment: 'Очарування', transmutation: 'Перетворення', conjuration: 'Призов', divination: 'Віщування' };
 const SRC = { PHB: 'PHB', XGTE: 'XGTE', TOEE: 'TOEE', TCE: 'TCE', SCAG: 'SCAG', SC: 'SC' };
 const TAG = { d: 'Шкода', c: 'Контроль', b: 'Підсилення', p: 'Захист', h: 'Лікування', s: 'Призов', t: 'Спілкування', r: 'Розвідка', m: 'Пересування', u: 'Побут і творення' };
-const SIT = { B: 'Бій', S: 'Соціалка', D: 'Підземелля', W: 'Подорож', H: 'Скритність', R: 'Привал' };
+const SIT = { B: 'Бій', O: 'Поза боєм', S: 'Соціалка', H: 'Скритність' };
 const DT = { acid: 'Кислота', bludgeoning: 'Дробильна', cold: 'Холод', fire: 'Вогонь', force: 'Силове поле', lightning: 'Блискавка', necrotic: 'Некротична', piercing: 'Колюча', poison: 'Отрута', psychic: 'Психічна', radiant: 'Променева', slashing: 'Рубляча', thunder: 'Грім', weapon: 'Як у зброї' };
 const AB = { str: 'Сила', dex: 'Спритність', con: 'Статура', int: 'Інтелект', wis: 'Мудрість', cha: 'Харизма' };
 const SKILL = { acrobatics: ['Акробатика', 'dex'], 'animal-handling': ['Поводження з тваринами', 'wis'], arcana: ['Магія', 'int'], athletics: ['Атлетика', 'str'], deception: ['Обман', 'cha'], history: ['Історія', 'int'], insight: ['Проникливість', 'wis'], intimidation: ['Залякування', 'cha'], investigation: ['Розслідування', 'int'], medicine: ['Медицина', 'wis'], nature: ['Природа', 'int'], perception: ['Уважність', 'wis'], performance: ['Виступ', 'cha'], persuasion: ['Переконання', 'cha'], religion: ['Релігія', 'int'], 'sleight-of-hand': ['Спритність рук', 'dex'], stealth: ['Скритність', 'dex'], survival: ['Виживання', 'wis'] };
@@ -21,6 +21,7 @@ const SORT = { lvl: 'Круг', name: 'Назва', dmg: 'Шкода', heal: 'Л
 /* ---------- Сховище ---------- */
 const KEY = 'grimoire5e.v1';
 const int = (v, lo, hi, d) => { v = parseInt(v, 10); return isNaN(v) ? d : Math.min(hi, Math.max(lo, v)); };
+const fixSit = s => [...new Set(s.replace(/[DWR]/g, 'O'))].filter(c => SIT[c]).join(''); // старі мітки «підземелля, подорож, привал»
 const blankF = () => ({ q: '', cls: '', sub: '', lvl: [], src: [], school: [], tags: [], sit: [], dt: [], time: [], misc: [], save: [], sort: 'lvl', desc: false, slot: 0, all: false });
 const blankDb = () => ({ chars: [], folders: [], custom: [], ov: {}, dark: matchMedia('(prefers-color-scheme:dark)').matches, f: blankF() });
 
@@ -33,13 +34,16 @@ function clean(x) {
   const pick = (v, d, def) => Object.hasOwn(d, v) ? v : def;
   const f = { ...b.f };
   if (x.f) for (const k in f) if (typeof x.f[k] === typeof f[k] && Array.isArray(x.f[k]) === Array.isArray(f[k])) f[k] = x.f[k];
-  f.sort = pick(f.sort, SORT, 'lvl');
+  f.sort = pick(f.sort, SORT, 'lvl'); f.sit = [...fixSit(f.sit.join(''))];
   return {
     dark: typeof x.dark === 'boolean' ? x.dark : b.dark, f,
     chars: arr(x.chars).filter(c => c && c.id).map(c => ({
       id: str(c.id), name: str(c.name) || 'Без імені', cls: pick(c.cls, CLS, 'wizard'), sub: str(c.sub), subName: str(c.subName),
       land: pick(c.land, LAND, 'forest'), level: int(c.level, 1, 20, 1),
       ab: Object.fromEntries(Object.keys(AB).map(k => [k, int(c.ab?.[k], 1, 30, 10)])),
+      method: ['std', 'buy', 'man'].includes(c.method) ? c.method : 'man', race: pick(c.race, SRD.races, ''), bg: pick(c.bg, SRD.bgs, ''),
+      rch: strs(c.rch).filter(a => Object.hasOwn(AB, a)), up: Object.fromEntries(Object.keys(AB).map(k => [k, int(c.up?.[k], 0, 20, 0)])),
+      opts: Object.fromEntries(Object.keys(SRD.opts).map(k => [k, strs(c.opts?.[k])])), feats: strs(c.feats),
       skills: strs(c.skills).filter(s => Object.hasOwn(SKILL, s)),
       spells: Object.fromEntries(Object.entries(c.spells || {}).map(([k, v]) => [k, { prep: !!v?.prep, free: !!v?.free }])),
       used: Array.from({ length: 10 }, (_, i) => int(c.used?.[i], 0, 9, 0)), note: str(c.note)
@@ -51,9 +55,9 @@ function clean(x) {
       area: Array.isArray(s.area) && Object.hasOwn(AREA, s.area[0]) ? [s.area[0], int(s.area[1], 1, 99999, 5)] : undefined,
       comp: str(s.comp).replace(/[^VSM]/g, ''), mat: str(s.mat), dur: str(s.dur), conc: s.conc ? 1 : 0, rit: s.rit ? 1 : 0,
       save: pick(s.save, AB, ''), dice: str(s.dice), inc: str(s.inc), types: strs(s.types).filter(t => Object.hasOwn(DT, t)), rep: s.rep ? 1 : 0,
-      healDice: str(s.healDice), healInc: str(s.healInc), tags: str(s.tags), sit: str(s.sit), desc: str(s.desc), hi: str(s.hi)
+      healDice: str(s.healDice), healInc: str(s.healInc), tags: str(s.tags), sit: fixSit(str(s.sit)), desc: str(s.desc), hi: str(s.hi)
     })),
-    ov: Object.fromEntries(Object.entries(x.ov || {}).filter(([, v]) => v && typeof v === 'object').map(([k, v]) => [k, { tags: str(v.tags), sit: str(v.sit) }]))
+    ov: Object.fromEntries(Object.entries(x.ov || {}).filter(([, v]) => v && typeof v === 'object').map(([k, v]) => [k, { tags: str(v.tags), sit: fixSit(str(v.sit)) }]))
   };
 }
 
@@ -137,7 +141,7 @@ function filterS(f, ch) {
   const has = (a, v) => !a.length || a.includes(v), any = (a, str) => !a.length || a.some(v => str.includes(v));
   const extra = new Set(f.sub ? subSpells(f.sub) : []), mod = ch ? cmod(ch) : 0, clv = ch?.level;
   const misc = { conc: s => s.conc, noconc: s => !s.conc, rit: s => s.rit, nomat: s => !s.comp.includes('M'), nov: s => !s.comp.includes('V'), aoe: s => s.area, rep: s => s.dmg?.rep, atk: s => s.atk, mine: s => s.mine };
-  const L = all().filter(s => (!q || (s.uk + ' ' + s.en).toLowerCase().includes(q))
+  const L = all().filter(s => (!q || (s.uk + ' ' + s.en + ' ' + (s.ru || '')).toLowerCase().includes(q))
     && (ch ? f.all || avail(ch, s) : !f.cls || s.cls.includes(f.cls) || extra.has(s.id))
     && has(f.lvl, s.lvl) && has(f.src, s.src) && has(f.school, s.school) && any(f.tags, tagsOf(s)) && any(f.sit, sitOf(s))
     && (!f.dt.length || f.dt.some(t => s.dmg?.types.includes(t))) && has(f.time, timeK(s.time)) && has(f.save, s.save)
@@ -157,11 +161,33 @@ function filterS(f, ch) {
 
 /* ---------- Персонаж ---------- */
 const PREP = ['cleric', 'druid', 'paladin', 'wizard'];
+const STD = [15, 14, 13, 12, 10, 8], COST = { 8: 0, 9: 1, 10: 2, 11: 3, 12: 4, 13: 5, 14: 7, 15: 9 };
 const getC = id => db.chars.find(c => c.id === id);
 const amod = v => Math.floor((v - 10) / 2);
 const prof = ch => 2 + Math.floor((ch.level - 1) / 4);
-const cmod = ch => { const a = SRD.cls[ch.cls].ability; return a ? amod(ch.ab[a]) : 0; };
-const row = ch => SRD.cls[ch.cls].lv?.[ch.level - 1];
+/* Підсумкова характеристика: база + раса + підвищення від рівнів */
+const raceOf = ch => SRD.races[ch.race];
+const raceBon = (ch, a) => { const r = raceOf(ch); return r ? (r.ab[a] || 0) + (r.any && ch.rch?.slice(0, r.any).includes(a) ? 1 : 0) : 0; };
+const abF = (ch, a) => Math.min(30, ch.ab[a] + raceBon(ch, a) + (ch.up?.[a] || 0));
+const subLvl = cls => SUBLVL[cls] || 3;
+const asiMax = ch => 2 * SRD.cls[ch.cls].asi.filter(l => l <= ch.level).length;
+const asiUsed = ch => Object.values(ch.up || {}).reduce((a, b) => a + b, 0) + 2 * Math.max(0, (ch.feats?.length || 0) - (ch.race === 'human-variant' ? 1 : 0));
+function hp(ch) {
+  const d = SRD.cls[ch.cls].hd, n = ch.level, extra = (ch.race === 'hill-dwarf') + (ch.sub === 'draconic') + 2 * !!ch.feats?.includes('Міцний');
+  return Math.max(n, d + (n - 1) * (d / 2 + 1) + n * (amod(abF(ch, 'con')) + extra));
+}
+
+/* Містичний лицар і містичний пройдисвіт чаклують спелами чарівника */
+const THIRD_K = [0, 0, 3, 4, 4, 4, 5, 6, 6, 7, 8, 8, 9, 10, 10, 11, 11, 11, 12, 13];
+const THIRD_S = [[], [], [2], [3], [3], [3], [4, 2], [4, 2], [4, 2], [4, 3], [4, 3], [4, 3], [4, 3, 2], [4, 3, 2], [4, 3, 2], [4, 3, 3], [4, 3, 3], [4, 3, 3], [4, 3, 3, 1], [4, 3, 3, 1]];
+const third = ch => ['eldritchknight', 'trickster'].includes(ch.sub) && subOk(ch) && ch.level >= 3;
+const listCls = ch => third(ch) ? 'wizard' : ch.cls;
+const castAb = ch => third(ch) ? 'int' : SRD.cls[ch.cls].ability;
+const cmod = ch => { const a = castAb(ch); return a ? amod(abF(ch, a)) : 0; };
+function row(ch) {
+  if (third(ch)) { const n = ch.level - 1; return { c: ch.level >= 10 ? 3 : 2, k: THIRD_K[n], s: Array.from({ length: 9 }, (_, i) => THIRD_S[n][i] || 0) }; }
+  return SRD.cls[ch.cls].lv?.[ch.level - 1];
+}
 function slots(ch) {
   const r = row(ch);
   if (!r) return Array(9).fill(0);
@@ -171,20 +197,22 @@ function slots(ch) {
 }
 const maxL = ch => slots(ch).reduce((m, n, i) => n ? i + 1 : m, 0);
 const subOk = ch => SRD.sub[ch.sub]?.cls === ch.cls;
-/* Спели підкласу, завжди підготовлені. У чорнокнижника вони лише розширюють список. */
-const autoS = ch => ch.cls === 'warlock' || !subOk(ch) ? [] : subSpells(ch.sub, ch.land, ch.level);
-const onList = (ch, s) => s.cls.includes(ch.cls) || subOk(ch) && subSpells(ch.sub, ch.land, ch.level).includes(s.id);
+/* Спели, які персонаж має автоматично. У чорнокнижника спели покровителя лише розширюють список. */
+const subS = ch => ch.cls === 'warlock' || !subOk(ch) ? [] : subSpells(ch.sub, ch.land, ch.level);
+const raceS = ch => (raceOf(ch)?.spells || []).filter(p => p[1] <= ch.level).map(p => p[0]);
+const autoS = ch => [...new Set([...subS(ch), ...raceS(ch)])];
+const onList = (ch, s) => s.cls.includes(listCls(ch)) || subOk(ch) && subSpells(ch.sub, ch.land, ch.level).includes(s.id);
 const avail = (ch, s) => onList(ch, s) && (s.lvl ? s.lvl <= maxL(ch) : (row(ch)?.c || 0) > 0);
+const cantMax = ch => row(ch).c + (ch.cls === 'druid' && ch.sub === 'land' && ch.level >= 2 ? 1 : 0);
+const prepMax = ch => maxL(ch) ? Math.max(1, cmod(ch) + (ch.cls === 'paladin' ? Math.floor(ch.level / 2) : ch.level)) : 0;
+const ownSp = ch => { const a = new Set(autoS(ch)); return Object.entries(ch.spells).map(([id, v]) => [getS(id), v]).filter(([s, v]) => s && !v.free && !a.has(s.id)); };
 function limits(ch) {
   const r = row(ch);
   if (!r) return [];
-  const auto = new Set(autoS(ch)), out = [];
-  const sp = Object.entries(ch.spells).map(([id, v]) => [getS(id), v]).filter(([s, v]) => s && !v.free && !auto.has(s.id));
-  const cnt = fn => sp.filter(([s, v]) => fn(s, v)).length;
-  const can = r.c + (ch.cls === 'druid' && ch.sub === 'land' && ch.level >= 2 ? 1 : 0);
+  const out = [], sp = ownSp(ch), cnt = fn => sp.filter(([s, v]) => fn(s, v)).length, can = cantMax(ch);
   if (can || cnt(s => !s.lvl)) out.push({ t: 'Замовляння', have: cnt(s => !s.lvl), max: can });
   if (PREP.includes(ch.cls)) {
-    const max = maxL(ch) ? Math.max(1, cmod(ch) + (ch.cls === 'paladin' ? Math.floor(ch.level / 2) : ch.level)) : 0;
+    const max = prepMax(ch);
     if (ch.cls === 'wizard') out.push({ t: 'Книга заклинань', have: cnt(s => s.lvl), max: 6 + 2 * (ch.level - 1), soft: 1 }, { t: 'Підготовлені', have: cnt((s, v) => s.lvl && v.prep), max });
     else out.push({ t: 'Підготовлені', have: cnt(s => s.lvl), max });
   } else {
@@ -194,4 +222,21 @@ function limits(ch) {
   }
   return out;
 }
-const skillMax = ch => SRD.cls[ch.cls].skillN + 2 + (ch.sub === 'lore' && ch.level >= 3 ? 3 : 0);
+/* Таблиця 1–20 рівнів: замовляння, скільки спелів, слоти за кругами */
+function progress(ch) {
+  return Array.from({ length: 20 }, (_, i) => {
+    const c = { ...ch, level: i + 1 }, r = row(c);
+    return { l: i + 1, c: r ? cantMax(c) : 0, n: !r ? 0 : PREP.includes(ch.cls) ? prepMax(c) : r.k, book: ch.cls === 'wizard' ? 6 + 2 * i : 0, s: slots(c) };
+  });
+}
+
+/* Навички: від раси й передісторії додаються самі */
+const autoSk = ch => [...new Set([...(raceOf(ch)?.sk || []), ...(SRD.bgs[ch.bg]?.sk || [])])];
+const skillsOf = ch => [...new Set([...autoSk(ch), ...ch.skills])];
+const skillMax = ch => SRD.cls[ch.cls].skillN + (raceOf(ch)?.skN || 0) + (ch.bg ? 0 : 2) + (ch.sub === 'lore' && ch.level >= 3 ? 3 : 0);
+/* Групи варіантів (стилі, прийоми, виклики), доступні персонажу зараз */
+const optGroups = ch => Object.entries(SRD.opts).map(([k, o]) => {
+  let n = 0;
+  for (const [cls, sub, by] of o.who) if (cls === ch.cls && (!sub || sub === ch.sub)) for (const l in by) if (+l <= ch.level) n = Math.max(n, by[l]);
+  return { k, n, o };
+}).filter(g => g.n);

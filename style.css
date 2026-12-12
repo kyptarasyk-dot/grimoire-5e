@@ -80,4 +80,29 @@ td,th{border:1px solid var(--ln);padding:4px 8px;text-align:left}
 .sticky .btn{flex:1;box-shadow:0 2px 8px #0005}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#241a14;color:#fff6ea;border-radius:8px;padding:10px 16px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;width:max-content;max-width:90vw}
 #toast.on{opacity:1}
+.tabs{display:flex;gap:4px;margin:0 0 12px;background:var(--card);border-radius:10px;padding:4px}
+.tabs button{flex:1;min-height:44px;border:0;background:none;border-radius:7px;padding:4px;font-size:15px}
+.tabs button.on{background:var(--ac);color:var(--acT);font-weight:600}
+.pickrow{display:block;width:100%;text-align:left;background:var(--in);border:1px solid var(--ln);border-radius:8px;padding:9px 12px;margin-top:7px;min-height:44px}
+.pickrow small{display:block;color:var(--mut);font-size:13.5px}
+.pickrow.on{border-color:var(--ac);box-shadow:inset 4px 0 var(--ac)}
+.pickrow.on b::after{content:" ✓";color:var(--ac)}
+.abs{display:grid;grid-template-columns:minmax(84px,1.2fr) minmax(76px,1.2fr) 36px 46px minmax(74px,1fr);gap:8px 6px;align-items:center;font-size:15px}
+.abs small{color:var(--mut);font-size:12.5px;font-weight:400}
+.abs b{font-weight:600}
+.abs input,.abs select{padding:8px 6px}
+.step{display:flex;align-items:center;justify-content:space-between;background:var(--in);border:1px solid var(--ln);border-radius:8px}
+.step button,.upb{min-width:30px;min-height:42px;border:0;background:none;color:var(--ac);font-size:19px;font-weight:600;padding:0}
+.upb{background:var(--in);border:1px solid var(--ln);border-radius:8px;font-size:15px;min-width:44px}
+button:disabled{opacity:.45;cursor:default}
+.ft{margin:0 0 12px}
+.ft:last-child{margin-bottom:0}
+.ft small{color:var(--mut)}
+summary{cursor:pointer;min-height:44px;padding:10px 0;color:var(--ac);font-weight:600}
+.det{background:var(--card);border-radius:10px;padding:4px 14px;margin-bottom:8px}
+.det[open]{padding-bottom:14px}
+.det summary small{color:var(--mut);font-weight:400}
+.prog tr.now td{background:var(--ac);color:var(--acT);font-weight:600}
+.prog td,.prog th{text-align:center;padding:4px 7px}
+ul{margin:6px 0;padding-left:20px}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
