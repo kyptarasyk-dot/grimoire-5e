@@ -105,4 +105,41 @@ summary{cursor:pointer;min-height:44px;padding:10px 0;color:var(--ac);font-weigh
 .prog tr.now td{background:var(--ac);color:var(--acT);font-weight:600}
 .prog td,.prog th{text-align:center;padding:4px 7px}
 ul{margin:6px 0;padding-left:20px}
+.srt{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:14px}
+.srt select{color:var(--tx);font-size:16px;flex:1;min-width:0}
+.tools>.srt{min-width:200px}
+.tabs button{font-size:14.5px;padding:4px 2px}
+.grp{color:var(--ac);margin:18px 0 8px}
+.ab2{background:var(--card);border-radius:10px;margin-bottom:8px;border-left:5px solid var(--ln)}
+.ab2 summary{display:flex;align-items:center;gap:10px;padding:9px 12px;color:var(--tx);font-weight:400;list-style:none;min-height:54px}
+.ab2 summary::-webkit-details-marker{display:none}
+.ab2 summary::after{content:'▾';color:var(--mut);font-size:18px}
+.ab2[open] summary::after{content:'▴'}
+.rests{margin-top:10px}
+.rests .btn{padding-left:6px;padding-right:6px}
+.ab2 summary span{flex:1;min-width:0}
+.ab2 summary b{font:600 17px/1.25 Georgia,serif;display:block}
+.ab2 summary small{color:var(--mut);font-size:13px}
+.ab2 summary strong{color:var(--ac);text-align:right;max-width:45%;font-size:15px}
+.ab2>p,.ab2>ul{margin:0;padding:0 14px 10px}
+.ab2>ul{padding-left:32px}
+.ab2 li{margin-bottom:4px}
+.k-a{border-left-color:#b5483c}.k-b{border-left-color:#c98a2b}.k-r{border-left-color:#4b86a8}.k-h{border-left-color:#8a5aa8}.k-s{border-left-color:#5f8f52}
+.hp{display:flex;align-items:center;gap:8px;text-align:center}
+.hp>div{flex:1}
+.hp strong{font-size:34px;line-height:1.1;display:block}
+.hp em{font-style:normal;font-size:20px;color:var(--ac)}
+.hp small{color:var(--mut)}
+.hp button{min-width:92px;min-height:48px;background:var(--in);border:1px solid var(--ln);border-radius:8px}
+.meter.big{height:10px;margin-top:8px}
+.res{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--ln);flex-wrap:wrap}
+.res small{display:block;color:var(--mut);font-size:12.5px}
+.dots{display:flex;flex-wrap:wrap;justify-content:flex-end;max-width:100%}
+.dots .pip{width:40px;height:44px;padding:9px 7px}
+.cnt{display:flex;align-items:center;gap:6px}
+.cnt button{min-width:44px;min-height:44px;background:var(--in);border:1px solid var(--ln);border-radius:8px}
+.card .hit{text-align:center;align-self:center;padding-right:12px}
+.hit strong{display:block;font-size:20px;line-height:1.1}
+.atk .dm{min-width:70px}
+nav a{font-size:12px}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}

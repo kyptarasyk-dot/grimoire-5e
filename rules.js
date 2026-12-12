@@ -16,14 +16,14 @@ const SKILL = { acrobatics: ['Акробатика', 'dex'], 'animal-handling': 
 const TIME = { a: 'Дія', b: 'Бонусна дія', r: 'Реакція', l: 'Довше' };
 const AREA = { sphere: 'сфера, радіус', cube: 'куб', square: 'квадрат', cone: 'конус', line: 'лінія', cylinder: 'циліндр, радіус' };
 const MISC = { conc: 'Концентрація', noconc: 'Без концентрації', rit: 'Ритуал', nomat: 'Без матеріалів', nov: 'Без голосу', aoe: 'По області', rep: 'Шкода щоходу', atk: 'Кидок атаки', mine: 'Мої спели' };
-const SORT = { lvl: 'Круг', name: 'Назва', dmg: 'Шкода', heal: 'Лікування', area: 'Розмір зони', range: 'Дистанція', school: 'Школа' };
+const SORT = { name: 'за назвою', dmg: 'найбільша шкода', heal: 'найбільше лікування', area: 'найбільша зона', range: 'найдальша дистанція' };
 
 /* ---------- Сховище ---------- */
 const KEY = 'grimoire5e.v1';
 const int = (v, lo, hi, d) => { v = parseInt(v, 10); return isNaN(v) ? d : Math.min(hi, Math.max(lo, v)); };
 const fixSit = s => [...new Set(s.replace(/[DWR]/g, 'O'))].filter(c => SIT[c]).join(''); // старі мітки «підземелля, подорож, привал»
-const blankF = () => ({ q: '', cls: '', sub: '', lvl: [], src: [], school: [], tags: [], sit: [], dt: [], time: [], misc: [], save: [], sort: 'lvl', desc: false, slot: 0, all: false });
-const blankDb = () => ({ chars: [], folders: [], custom: [], ov: {}, dark: matchMedia('(prefers-color-scheme:dark)').matches, f: blankF() });
+const blankF = () => ({ q: '', cls: '', sub: '', lvl: [], src: [], school: [], tags: [], sit: [], dt: [], time: [], misc: [], save: [], sort: 'name', slot: 0, all: false });
+const blankDb = () => ({ chars: [], folders: [], custom: [], wcustom: [], ov: {}, dark: matchMedia('(prefers-color-scheme:dark)').matches, f: blankF() });
 
 /* Приводить збережені чи імпортовані дані до правильної форми */
 function clean(x) {
@@ -34,7 +34,7 @@ function clean(x) {
   const pick = (v, d, def) => Object.hasOwn(d, v) ? v : def;
   const f = { ...b.f };
   if (x.f) for (const k in f) if (typeof x.f[k] === typeof f[k] && Array.isArray(x.f[k]) === Array.isArray(f[k])) f[k] = x.f[k];
-  f.sort = pick(f.sort, SORT, 'lvl'); f.sit = [...fixSit(f.sit.join(''))];
+  f.sort = pick(f.sort, SORT, 'name'); f.sit = [...fixSit(f.sit.join(''))];
   return {
     dark: typeof x.dark === 'boolean' ? x.dark : b.dark, f,
     chars: arr(x.chars).filter(c => c && c.id).map(c => ({
@@ -43,6 +43,8 @@ function clean(x) {
       ab: Object.fromEntries(Object.keys(AB).map(k => [k, int(c.ab?.[k], 1, 30, 10)])),
       method: ['std', 'buy', 'man'].includes(c.method) ? c.method : 'man', race: pick(c.race, SRD.races, ''), bg: pick(c.bg, SRD.bgs, ''),
       rch: strs(c.rch).filter(a => Object.hasOwn(AB, a)), up: Object.fromEntries(Object.keys(AB).map(k => [k, int(c.up?.[k], 0, 20, 0)])),
+      weps: arr(c.weps).filter(w => w && typeof w.id === 'string').map(w => ({ id: w.id, b: int(w.b, 0, 3, 0) })), res: Object.fromEntries(Object.entries(c.res || {}).map(([k, n]) => [k, int(n, 0, 999, 0)])),
+      hpc: Number.isFinite(c.hpc) ? c.hpc : null, hpt: int(c.hpt, 0, 999, 0), rage: !!c.rage, armor: str(c.armor), shield: !!c.shield, acb: int(c.acb, -5, 10, 0),
       opts: Object.fromEntries(Object.keys(SRD.opts).map(k => [k, strs(c.opts?.[k])])), feats: strs(c.feats),
       skills: strs(c.skills).filter(s => Object.hasOwn(SKILL, s)),
       spells: Object.fromEntries(Object.entries(c.spells || {}).map(([k, v]) => [k, { prep: !!v?.prep, free: !!v?.free }])),
@@ -57,6 +59,8 @@ function clean(x) {
       save: pick(s.save, AB, ''), dice: str(s.dice), inc: str(s.inc), types: strs(s.types).filter(t => Object.hasOwn(DT, t)), rep: s.rep ? 1 : 0,
       healDice: str(s.healDice), healInc: str(s.healInc), tags: str(s.tags), sit: fixSit(str(s.sit)), desc: str(s.desc), hi: str(s.hi)
     })),
+    wcustom: arr(x.wcustom).filter(w => w && w.id).map(w => ({ id: str(w.id), mine: 1, uk: str(w.uk) || 'Зброя', en: '', mart: w.mart ? 1 : 0, rng: w.rng ? 1 : 0, dice: DICE.test(str(w.dice)) ? w.dice : '1d6', type: pick(w.type, DT, 'slashing'), price: '—',
+      p: strs(w.p).filter(p => ['fin', 'light', 'thrown', 'two', 'reach', 'heavy', 'load'].includes(p)), dist: w.rng || strs(w.p).includes('thrown') ? [int(w.dist?.[0], 5, 9999, 20), int(w.dist?.[1], 5, 9999, 60)] : undefined, note: str(w.note) })),
     ov: Object.fromEntries(Object.entries(x.ov || {}).filter(([, v]) => v && typeof v === 'object').map(([k, v]) => [k, { tags: str(v.tags), sit: fixSit(str(v.sit)) }]))
   };
 }
@@ -134,7 +138,7 @@ function at(tbl, s, slot, clv) {
   return r;
 }
 const subSpells = (sub, land, lvl = 20) => (SRD.sub[sub]?.spells || []).filter(p => p[1] <= lvl && (!p[2] || !land || p[2] === land)).map(p => p[0]);
-const schoolOrder = Object.entries(SCHOOL).sort((a, b) => a[1].localeCompare(b[1], 'uk')).map(x => x[0]);
+
 /* Усередині однієї групи фільтрів діє «або», між групами — «і» */
 function filterS(f, ch) {
   const q = f.q.trim().toLowerCase();
@@ -146,17 +150,9 @@ function filterS(f, ch) {
     && has(f.lvl, s.lvl) && has(f.src, s.src) && has(f.school, s.school) && any(f.tags, tagsOf(s)) && any(f.sit, sitOf(s))
     && (!f.dt.length || f.dt.some(t => s.dmg?.types.includes(t))) && has(f.time, timeK(s.time)) && has(f.save, s.save)
     && f.misc.every(m => misc[m]?.(s)) && (!f.slot || s.lvl <= f.slot));
-  const key = {
-    lvl: s => s.lvl, name: () => 0, dmg: s => avg(at(s.dmg?.at, s, f.slot, clv), mod), heal: s => avg(at(s.heal, s, f.slot, clv), mod),
-    area: s => s.area ? s.area[1] : 0, range: s => rangeN(s.range), school: s => schoolOrder.indexOf(s.school)
-  }[f.sort];
-  const nm = (a, b) => a.uk.localeCompare(b.uk, 'uk'), zeroLast = ['dmg', 'heal', 'area'].includes(f.sort), d = f.desc ? -1 : 1;
-  const K = new Map(L.map(s => [s, key(s)]));
-  return L.sort((a, b) => {
-    const x = K.get(a), y = K.get(b);
-    if (zeroLast && !x !== !y) return x ? -1 : 1; // спели без шкоди завжди внизу
-    return f.sort === 'name' ? d * nm(a, b) : d * (x - y) || a.lvl - b.lvl || nm(a, b);
-  });
+  const key = { name: s => -s.lvl, dmg: s => avg(at(s.dmg?.at, s, f.slot, clv), mod), heal: s => avg(at(s.heal, s, f.slot, clv), mod), area: s => s.area ? s.area[1] : 0, range: s => rangeN(s.range) }[f.sort];
+  const K = new Map(L.map(s => [s, key(s)])); // найбільше зверху; за назвою — групами за кругом
+  return L.sort((a, b) => K.get(b) - K.get(a) || a.lvl - b.lvl || a.uk.localeCompare(b.uk, 'uk'));
 }
 
 /* ---------- Персонаж ---------- */
