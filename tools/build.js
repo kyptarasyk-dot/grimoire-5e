@@ -1,0 +1,111 @@
+// Збирає app/data.js з відкритих даних SRD 5.1 + наших назв, міток і виправлень.
+// Запуск: node tools/build.js
+const fs = require('fs'), path = require('path');
+const rd = f => JSON.parse(fs.readFileSync(path.join(__dirname, 'srd', f + '.json'), 'utf8'));
+const spells = rd('spells'), levels = rd('Levels'), classes = rd('Classes'), subs = rd('Subclasses');
+const uk = {};
+for (const l of fs.readFileSync(path.join(__dirname, 'spells_uk.txt'), 'utf8').trim().split(/\r?\n/)) {
+  const [id, name, p, s] = l.split('|'); uk[id] = { name, p, s };
+}
+// Зони, які в базі записані неправильно або відсутні. null = зони немає.
+const AREA = {
+  'flame-strike': ['cylinder', 10, 40], 'ice-storm': ['cylinder', 20, 40], 'moonbeam': ['cylinder', 5, 40],
+  'sleet-storm': ['cylinder', 40, 20], 'reverse-gravity': ['cylinder', 50, 100], 'magic-circle': ['cylinder', 10, 20],
+  'guardian-of-faith': ['sphere', 10], 'spike-growth': ['sphere', 20], 'sunburst': ['sphere', 60], 'symbol': ['sphere', 60],
+  'glyph-of-warding': ['sphere', 20], 'spirit-guardians': ['sphere', 15], 'hypnotic-pattern': ['cube', 30],
+  'major-image': ['cube', 20], 'plant-growth': ['sphere', 100], 'pass-without-trace': ['sphere', 30],
+  'entangle': ['square', 20], 'grease': ['square', 10], 'black-tentacles': ['square', 20], 'move-earth': ['square', 40],
+  'fire-storm': ['cube', 10],
+  'forbiddance': null, 'guards-and-wards': null, 'word-of-recall': null, 'telekinesis': null, 'teleport': null,
+  'disintegrate': null, 'conjure-elemental': null, 'arcane-eye': null, 'magnificent-mansion': null, 'fire-shield': null,
+  'wall-of-ice': null, 'mirage-arcane': null, 'teleportation-circle': null,
+};
+// Дамаг: [кістки, додається за кожен вищий слот, тип(и), примітка]
+const DMG = {
+  'acid-arrow': ['4d4+2d4', '2d4', ['acid'], '4d4 одразу і 2d4 наприкінці наступного ходу цілі'],
+  'scorching-ray': ['6d6', '2d6', ['fire'], '3 промені по 2d6; +1 промінь за кожен вищий слот'],
+  'flame-strike': ['8d6', '1d6', ['fire', 'radiant']],
+  'ice-storm': ['2d8+4d6', '1d8', ['bludgeoning', 'cold']],
+  'meteor-swarm': ['40d6', '', ['fire', 'bludgeoning']],
+  'phantasmal-killer': ['4d10', '1d10', ['psychic']],
+  'wall-of-fire': ['5d8', '1d8', ['fire']],
+  'freezing-sphere': ['10d6', '1d6', ['cold']],
+  'disintegrate': ['10d6+40', '3d6', ['force']],
+  'storm-of-vengeance': ['10d6', '', ['lightning', 'thunder', 'acid', 'bludgeoning', 'cold'], 'Найсильніший раунд (3-й, блискавки); інші раунди слабші'],
+  'spirit-guardians': ['3d8', '1d8', ['radiant', 'necrotic']],
+  'arcane-hand': ['4d8', '2d8', ['force'], 'Удар кулаком'],
+  'spike-growth': ['2d4', '', ['piercing'], 'За кожні 5 футів руху'],
+  'hunters-mark': ['1d6', '', ['weapon'], 'Додатково до кожного влучання зброєю'],
+  'divine-favor': ['1d4', '', ['radiant'], 'Додатково до кожного влучання зброєю'],
+  'weird': ['4d10', '', ['psychic']],
+  'glyph-of-warding': ['5d8', '1d8', ['acid', 'cold', 'fire', 'lightning', 'thunder'], 'Вибухові руни'],
+  'bestow-curse': ['1d8', '', ['necrotic'], 'Один із варіантів прокляття'],
+  'prismatic-spray': ['10d6', '', ['fire', 'acid', 'lightning', 'poison', 'cold']],
+  'prismatic-wall': ['10d6', '', ['fire', 'acid', 'lightning', 'poison', 'cold'], 'За кожен шкідливий шар стіни'],
+  'symbol': ['10d10', '', ['necrotic'], 'Варіант «Смерть»'],
+  'forbiddance': ['5d10', '', ['radiant', 'necrotic']],
+  'alter-self': ['1d6', '', ['bludgeoning', 'piercing', 'slashing'], 'Природна зброя'],
+  'power-word-kill': null, 'sleep': null, 'dimension-door': null,
+};
+const CANTRIP = { 'eldritch-blast': { 1: '1d10', 5: '2d10', 11: '3d10', 17: '4d10' } };
+const REPEAT = new Set(('arcane-sword black-tentacles blade-barrier call-lightning cloudkill control-water faithful-hound flame-blade ' +
+  'flaming-sphere heat-metal incendiary-cloud insect-plague moonbeam phantasmal-killer spiritual-weapon sunbeam vampiric-touch ' +
+  'wall-of-fire wall-of-thorns spirit-guardians arcane-hand spike-growth hunters-mark divine-favor weird storm-of-vengeance ' +
+  'forbiddance alter-self guardian-of-faith fire-shield acid-arrow wall-of-ice bestow-curse').split(' '));
+const NOTE = { 'eldritch-blast': 'Кілька променів по 1d10', 'magic-missile': '3 стріли по 1d4+1; +1 стріла за кожен вищий слот',
+  'guardian-of-faith': 'Фіксовано 20 (10 при вдалому рятунку), разом до 60' };
+
+const norm = d => String(d).split(' OR ')[0].replace(/\s+/g, '').replace(/MOD/g, 'МОД');
+function addDice(base, inc, n) {           // 2d8+4d6 , 1d8 , 2 -> 4d8+4d6
+  if (!inc || !n) return base;
+  const [c, f] = inc.split('d').map(Number); let done = false;
+  const out = base.split('+').map(t => { const m = t.match(/^(\d+)d(\d+)$/);
+    if (!done && m && +m[2] === f) { done = true; return (+m[1] + c * n) + 'd' + f; } return t; });
+  return done ? out.join('+') : base + '+' + c * n + 'd' + f;
+}
+function dmg(x) {
+  if (x.index in DMG) {
+    const o = DMG[x.index]; if (!o) return null; const at = {};
+    at[x.level] = o[0];
+    if (o[1]) for (let l = x.level + 1; l <= 9; l++) at[l] = addDice(o[0], o[1], l - x.level);
+    return { at, types: o[2], note: o[3] };
+  }
+  if (!x.damage) return null;
+  const d = x.damage[0], src = CANTRIP[x.index] || d.damage_at_slot_level || d.damage_at_character_level; if (!src) return null;
+  const at = {}; for (const k in src) at[k] = norm(src[k]);
+  return { at, types: d.damage_type ? [d.damage_type.index] : [] };
+}
+const isLand = p => p.prerequisites.find(q => q.index.startsWith('circle-of-the-land-'));
+const out = spells.map(x => {
+  const a = x.index in AREA ? AREA[x.index] : x.area_of_effect ? [x.area_of_effect.type, x.area_of_effect.size] : null;
+  const d = dmg(x); if (d) { if (REPEAT.has(x.index)) d.rep = 1; if (!d.note) d.note = NOTE[x.index]; }
+  const h = {}; for (const k in x.heal_at_slot_level || {}) h[k] = norm(x.heal_at_slot_level[k]);
+  return { id: x.index, uk: uk[x.index].name, en: x.name, lvl: x.level, school: x.school.index, src: 'PHB',
+    cls: x.classes.map(c => c.index), time: x.casting_time, range: x.range, area: a || undefined, comp: x.components.join(''),
+    mat: x.material, dur: x.duration, conc: x.concentration ? 1 : 0, rit: x.ritual ? 1 : 0,
+    save: x.dc ? x.dc.dc_type.index : undefined, half: x.dc && x.dc.dc_success === 'half' ? 1 : undefined, atk: x.attack_type,
+    dmg: d || undefined, heal: Object.keys(h).length ? h : undefined, tags: uk[x.index].p, sit: uk[x.index].s,
+    desc: x.desc.join('\n\n'), hi: (x.higher_level || []).join('\n\n') || undefined };
+});
+const cls = {};
+for (const c of classes) {
+  const ch = c.proficiency_choices.find(p => JSON.stringify(p).includes('"skill-'));
+  const rows = levels.filter(l => l.class.index === c.index && !l.subclass).sort((a, b) => a.level - b.level);
+  const caster = rows.some(r => r.spellcasting);
+  cls[c.index] = { hd: c.hit_die, saves: c.saving_throws.map(s => s.index), skillN: ch.choose,
+    skills: ch.from.options.map(o => o.item.index.replace('skill-', '')),
+    ability: caster ? c.spellcasting.spellcasting_ability.index : undefined,
+    lv: caster ? rows.map(r => { const s = r.spellcasting || {}; return { c: s.cantrips_known || 0, k: s.spells_known || 0,
+      s: [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => s['spell_slots_level_' + n] || 0) }; }) : undefined };
+}
+const sub = {};
+for (const s of subs) {
+  sub[s.index] = { cls: s.class.index, spells: (s.spells || []).map(p => {
+    const land = isLand(p); return [p.spell.index, +p.prerequisites[0].index.split('-').pop(), land ? land.index.replace('circle-of-the-land-', '') : undefined];
+  }) };
+}
+fs.writeFileSync(path.join(__dirname, '..', 'app', 'data.js'),
+  '// Згенеровано tools/build.js. Не редагуй вручну.\nconst SRD=' + JSON.stringify({ spells: out, cls, sub }) + ';\n');
+console.log(out.length, 'спелів,', out.filter(s => s.dmg).length, 'з дамагом');
+for (const c in cls) if (cls[c].lv) console.log(c, cls[c].ability, 'L5', JSON.stringify(cls[c].lv[4]), 'L20', JSON.stringify(cls[c].lv[19]));
+for (const i of ['scorching-ray', 'ice-storm', 'flame-strike', 'eldritch-blast', 'disintegrate']) console.log(i, JSON.stringify(out.find(s => s.id === i).dmg));

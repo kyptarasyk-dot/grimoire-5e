@@ -1,0 +1,319 @@
+acid-splash|Бризки кислоти|d|B
+chill-touch|Крижаний дотик|d|B
+dancing-lights|Танцюючі вогники|u|DW
+druidcraft|Друїдство|u|WR
+eldritch-blast|Містичний вибух|d|B
+fire-bolt|Вогняний снаряд|d|B
+guidance|Настанова|b|SDW
+light|Світло|u|D
+mage-hand|Магічна рука|u|DH
+mending|Лагодження|u|R
+message|Послання|t|SDH
+minor-illusion|Мала ілюзія|uc|SDH
+poison-spray|Отруйні бризки|d|B
+prestidigitation|Фокуси|u|SR
+produce-flame|Створення полум'я|du|BD
+ray-of-frost|Промінь холоду|dc|B
+resistance|Опір|pb|BD
+sacred-flame|Священне полум'я|d|B
+shillelagh|Дубинка|b|B
+shocking-grasp|Електричний дотик|dc|B
+spare-the-dying|Допомога вмираючому|h|B
+thaumaturgy|Тауматургія|ut|S
+true-strike|Влучний удар|b|B
+vicious-mockery|Зла насмішка|dc|B
+alarm|Тривога|pr|RW
+animal-friendship|Дружба з тваринами|tc|WS
+bane|Погибель|c|B
+bless|Благословення|b|B
+burning-hands|Палаючі руки|d|B
+charm-person|Зачарування особи|tc|S
+color-spray|Барвисті бризки|c|B
+command|Наказ|ct|BS
+comprehend-languages|Розуміння мов|tr|SD
+create-or-destroy-water|Створення чи знищення води|u|WR
+cure-wounds|Лікування ран|h|BR
+detect-evil-and-good|Виявлення зла і добра|r|DS
+detect-magic|Виявлення магії|r|D
+detect-poison-and-disease|Виявлення отрути і хвороб|r|DW
+disguise-self|Маскування|u|SH
+divine-favor|Божественна прихильність|bd|B
+entangle|Обплутування|c|BW
+expeditious-retreat|Поспішний відступ|m|B
+faerie-fire|Чарівний вогонь|cb|B
+false-life|Псевдожиття|p|B
+feather-fall|Падіння пір'їни|pm|DW
+find-familiar|Пошук фамільяра|sr|DHW
+floating-disk|Ширяючий диск|u|DW
+fog-cloud|Хмара туману|cu|BH
+goodberry|Чудо-ягоди|hu|WR
+grease|Слизота|c|B
+guiding-bolt|Спрямований снаряд|db|B
+healing-word|Цілюще слово|h|B
+hellish-rebuke|Пекельна відсіч|d|B
+heroism|Героїзм|bp|B
+hideous-laughter|Жахливий сміх|c|B
+hunters-mark|Мітка мисливця|bdr|BW
+identify|Ідентифікація|r|DR
+illusory-script|Ілюзорне письмо|t|SH
+inflict-wounds|Нанесення ран|d|B
+jump|Стрибок|m|DW
+longstrider|Довгі кроки|m|BW
+mage-armor|Обладунок мага|p|B
+magic-missile|Чарівна стріла|d|B
+protection-from-evil-and-good|Захист від зла і добра|p|BD
+purify-food-and-drink|Очищення їжі та пиття|u|WR
+sanctuary|Святилище|p|B
+shield|Щит|p|B
+shield-of-faith|Щит віри|p|B
+silent-image|Беззвучний образ|uc|SDH
+sleep|Сон|c|BH
+speak-with-animals|Розмова з тваринами|tr|W
+thunderwave|Хвиля грому|dc|B
+unseen-servant|Невидимий слуга|u|DR
+acid-arrow|Кислотна стріла|d|B
+aid|Підмога|bh|B
+alter-self|Зміна подоби|ubd|SHB
+animal-messenger|Тварина-посланець|t|W
+arcane-lock|Магічний замок|up|DR
+arcanists-magic-aura|Магічна аура чародія|u|H
+augury|Віщування|r|D
+barkskin|Дубова кора|p|B
+blindness-deafness|Сліпота чи глухота|c|B
+blur|Розмиття|p|B
+branding-smite|Таврувальна кара|db|B
+calm-emotions|Вгамування емоцій|ct|SB
+continual-flame|Вічне полум'я|u|D
+darkness|Темрява|c|BH
+darkvision|Темний зір|br|DH
+detect-thoughts|Читання думок|rt|S
+enhance-ability|Покращення характеристики|b|SDW
+enlarge-reduce|Збільшення чи зменшення|bc|BD
+enthrall|Захоплення уваги|ct|SH
+find-steed|Пошук скакуна|sm|WB
+find-traps|Пошук пасток|r|D
+flame-blade|Вогняний клинок|d|B
+flaming-sphere|Полум'яна сфера|d|B
+gentle-repose|Мирний спочинок|u|R
+gust-of-wind|Порив вітру|c|B
+heat-metal|Розжарення металу|dc|B
+hold-person|Утримання особи|c|B
+invisibility|Невидимість|um|HD
+knock|Відкриття|u|D
+lesser-restoration|Мале відновлення|h|R
+levitate|Левітація|mc|DB
+locate-animals-or-plants|Пошук тварин чи рослин|r|W
+locate-object|Пошук предмета|r|DW
+magic-mouth|Чарівні вуста|tu|D
+magic-weapon|Магічна зброя|b|B
+mirror-image|Дзеркальні копії|p|B
+misty-step|Туманний крок|m|BDH
+moonbeam|Місячний промінь|d|B
+pass-without-trace|Безслідний рух|bu|HW
+prayer-of-healing|Молитва зцілення|h|R
+protection-from-poison|Захист від отрути|ph|BD
+ray-of-enfeeblement|Промінь слабкості|c|B
+rope-trick|Трюк з мотузкою|pu|RD
+scorching-ray|Палючий промінь|d|B
+see-invisibility|Бачення невидимого|r|DB
+shatter|Розтрощення|d|B
+silence|Тиша|c|BH
+spider-climb|Павучі лапи|m|DH
+spike-growth|Шипи|dc|BW
+spiritual-weapon|Духовна зброя|d|B
+suggestion|Навіювання|tc|SB
+warding-bond|Захисний зв'язок|p|B
+web|Павутина|c|B
+zone-of-truth|Зона правди|tr|S
+animate-dead|Оживлення мерців|s|BR
+beacon-of-hope|Маяк надії|bh|B
+bestow-curse|Накладання прокляття|cd|B
+blink|Мерехтіння|p|B
+call-lightning|Виклик блискавки|d|BW
+clairvoyance|Яснобачення|r|DH
+conjure-animals|Призов тварин|s|BW
+counterspell|Контрзакляття|pc|B
+create-food-and-water|Створення їжі та води|u|WR
+daylight|Денне світло|u|D
+dispel-magic|Розсіювання магії|up|DB
+fear|Страх|c|B
+fireball|Вогняна куля|d|B
+fly|Політ|m|BDW
+gaseous-form|Газоподібна форма|m|DH
+glyph-of-warding|Охоронний гліф|dp|DR
+haste|Прискорення|bm|B
+hypnotic-pattern|Гіпнотичний візерунок|c|B
+lightning-bolt|Блискавка|d|B
+magic-circle|Магічне коло|pc|BD
+major-image|Великий образ|uc|SDH
+mass-healing-word|Масове цілюще слово|h|B
+meld-into-stone|Злиття з каменем|up|HD
+nondetection|Захист від виявлення|pu|H
+phantom-steed|Примарний скакун|sm|W
+plant-growth|Ріст рослин|cu|BW
+protection-from-energy|Захист від енергії|p|BD
+remove-curse|Зняття прокляття|h|R
+revivify|Оживлення|h|B
+sending|Відсилання|t|SW
+sleet-storm|Буря мокрого снігу|c|B
+slow|Сповільнення|c|B
+speak-with-dead|Розмова з мертвими|tr|SD
+speak-with-plants|Розмова з рослинами|tr|W
+spirit-guardians|Духовні вартові|dcp|B
+stinking-cloud|Смердюча хмара|c|B
+tiny-hut|Крихітна хатинка|pu|RW
+tongues|Мови|t|S
+vampiric-touch|Вампірський дотик|dh|B
+water-breathing|Підводне дихання|um|DW
+water-walk|Ходіння по воді|m|W
+wind-wall|Стіна вітру|pdc|B
+arcane-eye|Магічне око|r|DH
+banishment|Вигнання|c|B
+black-tentacles|Чорні щупальця|dc|B
+blight|В'янення|d|B
+compulsion|Примус|c|B
+confusion|Сум'яття|c|B
+conjure-minor-elementals|Призов малих елементалів|s|B
+conjure-woodland-beings|Призов лісових істот|s|BW
+control-water|Керування водою|ucd|W
+death-ward|Захист від смерті|p|B
+dimension-door|Просторові двері|m|DBH
+divination|Пророцтво|r|DR
+dominate-beast|Підкорення звіра|c|BW
+fabricate|Виготовлення|u|R
+faithful-hound|Вірний пес|pd|R
+fire-shield|Вогняний щит|pd|B
+freedom-of-movement|Свобода руху|bm|BD
+giant-insect|Гігантські комахи|s|B
+greater-invisibility|Велика невидимість|bp|BH
+guardian-of-faith|Вартовий віри|dp|BR
+hallucinatory-terrain|Ілюзорна місцевість|u|WH
+ice-storm|Крижана буря|dc|B
+locate-creature|Пошук істоти|r|WD
+phantasmal-killer|Примарний убивця|dc|B
+polymorph|Перетворення|bcu|BHW
+private-sanctum|Особиста святиня|p|RH
+resilient-sphere|Пружна сфера|pc|B
+secret-chest|Потаємна скриня|u|RW
+stone-shape|Формування каменю|u|D
+stoneskin|Кам'яна шкіра|p|B
+wall-of-fire|Стіна вогню|dc|B
+animate-objects|Оживлення предметів|sd|B
+antilife-shell|Оболонка проти життя|p|B
+arcane-hand|Магічна п'ятірня|dcp|B
+awaken|Пробудження|ut|W
+cloudkill|Хмара смерті|dc|B
+commune|Спілкування з божеством|r|R
+commune-with-nature|Єднання з природою|r|W
+cone-of-cold|Конус холоду|d|B
+conjure-elemental|Призов елементаля|s|B
+contact-other-plane|Зв'язок з іншим планом|r|R
+contagion|Зараза|c|B
+creation|Творіння|u|R
+dispel-evil-and-good|Розсіювання зла і добра|pc|B
+dominate-person|Підкорення особи|ct|BS
+dream|Сновидіння|td|SR
+flame-strike|Небесний вогонь|d|B
+geas|Обітниця|tcd|S
+greater-restoration|Велике відновлення|h|R
+hallow|Освячення|pu|R
+hold-monster|Утримання чудовиська|c|B
+insect-plague|Нашестя комах|dc|B
+legend-lore|Знання легенд|r|R
+mass-cure-wounds|Масове лікування ран|h|B
+mislead|Введення в оману|u|HS
+modify-memory|Зміна пам'яті|tc|SH
+passwall|Прохід крізь стіну|mu|DH
+planar-binding|Планарні пута|cs|R
+raise-dead|Воскресіння|h|R
+reincarnate|Реінкарнація|h|R
+scrying|Спостереження|r|RS
+seeming|Подоба|u|SH
+telekinesis|Телекінез|cu|BD
+telepathic-bond|Телепатичний зв'язок|t|DHS
+teleportation-circle|Коло телепортації|m|W
+tree-stride|Крок крізь дерева|m|W
+wall-of-force|Силова стіна|pc|B
+wall-of-stone|Кам'яна стіна|pcu|BD
+blade-barrier|Бар'єр з клинків|dpc|B
+chain-lightning|Ланцюгова блискавка|d|B
+circle-of-death|Коло смерті|d|B
+conjure-fey|Призов феї|s|BW
+contingency|Запобіжні чари|pb|RB
+create-undead|Створення нежиті|s|R
+disintegrate|Розпад|du|BD
+eyebite|Лихе око|c|B
+find-the-path|Пошук шляху|rm|WD
+flesh-to-stone|Плоть у камінь|c|B
+forbiddance|Заборона|pd|R
+freezing-sphere|Крижана сфера|d|B
+globe-of-invulnerability|Сфера невразливості|p|B
+guards-and-wards|Варта й обереги|p|R
+harm|Ураження|d|B
+heal|Зцілення|h|B
+heroes-feast|Бенкет героїв|bh|R
+instant-summons|Миттєвий виклик предмета|u|DR
+irresistible-dance|Нестримний танець|c|B
+magic-jar|Чарівна посудина|cu|SH
+mass-suggestion|Масове навіювання|tc|SB
+move-earth|Рух землі|u|W
+planar-ally|Планарний союзник|s|R
+programmed-illusion|Запрограмована ілюзія|u|DH
+sunbeam|Сонячний промінь|dc|B
+transport-via-plants|Подорож крізь рослини|m|W
+true-seeing|Істинний зір|r|DB
+wall-of-ice|Крижана стіна|dc|B
+wall-of-thorns|Стіна шипів|dc|B
+wind-walk|Хода вітру|m|W
+word-of-recall|Слово повернення|m|BD
+arcane-sword|Магічний меч|d|B
+conjure-celestial|Призов небожителя|s|B
+delayed-blast-fireball|Вогняна куля вповільненої дії|d|B
+divine-word|Божественне слово|c|B
+etherealness|Ефірність|mr|DH
+finger-of-death|Палець смерті|ds|B
+fire-storm|Вогняна буря|d|B
+forcecage|Силова клітка|c|B
+magnificent-mansion|Розкішний маєток|pu|R
+mirage-arcane|Магічний міраж|u|WH
+plane-shift|Перехід між планами|mc|WB
+prismatic-spray|Веселкові бризки|dc|B
+project-image|Проєкція образу|ut|SH
+regenerate|Регенерація|h|R
+resurrection|Повне воскресіння|h|R
+reverse-gravity|Зворотна гравітація|c|B
+sequester|Приховання|up|H
+simulacrum|Подобизна|s|R
+symbol|Символ|dcp|DR
+teleport|Телепортація|m|WB
+animal-shapes|Звірині подоби|bm|WB
+antimagic-field|Поле антимагії|p|BD
+antipathy-sympathy|Антипатія чи симпатія|cp|R
+clone|Клон|ph|R
+control-weather|Керування погодою|u|W
+demiplane|Напівплан|u|RD
+dominate-monster|Підкорення чудовиська|c|B
+earthquake|Землетрус|cd|B
+feeblemind|Слабоумство|dc|B
+glibness|Красномовність|bt|S
+holy-aura|Свята аура|pb|B
+incendiary-cloud|Вогненна хмара|d|B
+maze|Лабіринт|c|B
+mind-blank|Захист розуму|p|SH
+power-word-stun|Слово сили: приголомшення|c|B
+sunburst|Вибух сонця|dc|B
+astral-projection|Астральна проєкція|m|W
+foresight|Передбачення|bp|B
+gate|Брама|ms|WB
+imprisonment|Ув'язнення|c|B
+mass-heal|Масове зцілення|h|B
+meteor-swarm|Метеоритний дощ|d|B
+power-word-kill|Слово сили: смерть|d|B
+prismatic-wall|Веселкова стіна|pdc|B
+shapechange|Зміна форми|bm|B
+storm-of-vengeance|Буря відплати|dc|B
+time-stop|Зупинка часу|bu|B
+true-polymorph|Істинне перетворення|bcu|B
+true-resurrection|Істинне воскресіння|h|R
+weird|Фатальні видіння|dc|B
+wish|Бажання|u|BRW
