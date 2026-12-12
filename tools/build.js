@@ -104,6 +104,24 @@ const out = spells.map(x => {
 out.push(...require('./phb_spells.js')(scale));
 for (const s of out) { s.ru = ru[s.id]; if (!s.ru) throw Error('немає рос. назви ' + s.id); }
 const ids = new Set(out.map(s => s.id));
+// Українські описи й компоненти. Англійський оригінал іде окремим файлом, який відкривається за кнопкою.
+const nl = t => t.replace(/¶/g, '\n'), tr = {}, mats = {}, en = {};
+for (const f of fs.readdirSync(path.join(__dirname, 'desc_uk'))) for (const l of fs.readFileSync(path.join(__dirname, 'desc_uk', f), 'utf8').trim().split(/\r?\n/)) {
+  const p = l.split('|'); if (p.length < 2 || p.length > 3 || tr[p[0]]) throw Error('опис: ' + l.slice(0, 60)); tr[p[0]] = p;
+}
+for (const l of fs.readFileSync(path.join(__dirname, 'mats_uk.txt'), 'utf8').trim().split(/\r?\n/)) { const [i, t] = l.split('|'); mats[i] = t; }
+const byId = Object.fromEntries(out.map(s => [s.id, s]));
+const link = t => nl(t).replace(/\{([\w-]+)\}/g, (_, i) => { if (!byId[i]) throw Error('немає спелу ' + i); return byId[i].uk; });
+for (const s of out) {
+  if (!s.own) {
+    const d = tr[s.id]; if (!d) throw Error('немає опису ' + s.id);
+    if (!!d[2] !== !!s.hi && s.id !== 'dominate-beast') console.log('УВАГА, вищі круги:', s.id);
+    en[s.id] = [s.desc, s.hi]; s.desc = link(d[1]); s.hi = d[2] ? link(d[2]) : undefined; delete tr[s.id];
+  }
+  if (/[A-Za-z]{3}/.test(s.mat || '')) { if (!mats[s.id]) throw Error('немає компонента ' + s.id); s.mat = mats[s.id]; }
+}
+if (Object.keys(tr).length) throw Error('зайві описи: ' + Object.keys(tr));
+fs.writeFileSync(path.join(__dirname, '..', 'app', 'desc_en.js'), '// Згенеровано tools/build.js. SRD 5.1, CC-BY 4.0.\nconst EN=' + JSON.stringify(en) + ';\n');
 const cls = {};
 for (const c of classes) {
   const ch = c.proficiency_choices.find(p => JSON.stringify(p).includes('"skill-'));
