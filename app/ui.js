@@ -10,12 +10,13 @@ const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 const only = (o, fn) => Object.fromEntries(Object.entries(o).filter(([k]) => fn(k)));
 const CASTERS = only(CLS, k => SRD.cls[k].lv);
 const subsOf = c => only(SUB, k => SRD.sub[k].cls === c);
+const ABS = Object.keys(AB);
 const subT = ch => ch.sub === 'other' ? ch.subName : SUB[ch.sub] || '';
 let tt;
 function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => e.classList.remove('on'), 2400); }
 
 /* ---------- Стан екранів ---------- */
-let pf = blankF(), pfFor = '', draft = null, tagEdit = false;
+let pf = blankF(), pfFor = '', draft = null, tagEdit = false, ctab = 'main';
 const ctxF = c => { if (c === 'main') return db.f; if (pfFor !== c) { pf = blankF(); pfFor = c; } return pf; };
 const go = h => { location.hash = h; };
 
@@ -82,6 +83,57 @@ function drawList(c) {
 }
 const sorted = L => L.filter(Boolean).sort((a, b) => a.lvl - b.lvl || a.uk.localeCompare(b.uk, 'uk'));
 
+/* ---------- Шматки персонажа ---------- */
+const raceLine = r => `${ABS.filter(a => r.ab[a]).map(a => `${AB[a]} +${r.ab[a]}`).join(', ')}${r.any ? `${Object.keys(r.ab).length ? ', ' : ''}+1 до ${r.any} на вибір` : ''}. Швидкість ${ft(r.sp)}${r.dv ? `, темний зір ${ft(r.dv)}` : ''}.`;
+const featH = L => L.map(([l, n, d]) => `<p class="ft"><b>${E(n)}</b> <small>${l} рівень</small><br>${E(d)}</p>`).join('');
+const subSpH = k => { const by = {}; SRD.sub[k].spells.forEach(([i, l]) => (by[l] ??= []).push(i)); return Object.entries(by).map(([l, a]) => `<p class="ft"><small>${l} рівень</small><br>${a.map(i => `<a href="#/spell/${i}">${E(getS(i).uk)}</a>`).join(', ')}</p>`).join(''); };
+/* Одним рядком: що можна взяти саме зараз */
+function nowH(c) {
+  const r = row(c), top = maxL(c), s = slots(c);
+  if (!r || !top && !r.c) return `<p>${SRD.cls[c.cls].lv ? 'На цьому рівні спелів ще немає, вони з\'являться з 2-го.' : 'Цей клас не чаклує.'}</p>`;
+  const wl = c.cls === 'warlock', n = PREP.includes(c.cls) ? prepMax(c) : r.k, reg = wl ? Math.min(5, top) : top;
+  return `<p style="margin:0"><b>На ${c.level} рівні можна взяти:</b></p><ul>${cantMax(c) ? `<li>замовлянь: <b>${cantMax(c)}</b></li>` : ''}${c.cls === 'wizard' ? `<li>у книгу заклинань: <b>${6 + 2 * (c.level - 1)}</b></li>` : ''}<li>${PREP.includes(c.cls) ? 'підготувати' : 'вивчити'} спелів: <b>${n}</b>, будь-якого ${reg > 1 ? `круга від 1 до ${reg}` : '1 круга'}</li>${wl ? range(6, 9).filter(l => s[l - 1]).map(l => `<li>таїнство ${l} круга: <b>1</b></li>`).join('') : ''}</ul><p>Слоти: ${s.map((x, i) => x && (!wl || i < 5) ? `${i + 1} круг — <b>${x}</b>` : '').filter(Boolean).join(', ')}.</p>`;
+}
+function progH(c, open) {
+  const P = progress(c), top = Math.max(...P.map(p => p.s.reduce((m, n, i) => n ? i + 1 : m, 0)));
+  if (!top) return '';
+  const can = P.some(p => p.c), pr = PREP.includes(c.cls);
+  const t = `<div class="scroll"><table class="num prog"><tr><th>Рів.</th>${can ? '<th>Зам.</th>' : ''}${c.cls === 'wizard' ? '<th>Книга</th>' : ''}<th>${pr ? 'Підгот.' : 'Відомі'}</th>${range(1, top).map(i => `<th>${i}</th>`).join('')}</tr>${P.map(p => `<tr class="${p.l === c.level && !open ? 'now' : ''}"><td>${p.l}</td>${can ? `<td>${p.c || '—'}</td>` : ''}${c.cls === 'wizard' ? `<td>${p.book}</td>` : ''}<td>${p.n || '—'}</td>${range(1, top).map(i => `<td>${p.s[i - 1] || ''}</td>`).join('')}</tr>`).join('')}</table></div><p class="mut">Числа 1–${top} у заголовку — круги спелів, під ними кількість слотів.${c.cls === 'warlock' ? ' Круги 6–9 у чорнокнижника — таїнства.' : ''}</p>`;
+  return open ? t : `<details><summary>Таблиця на всі 20 рівнів</summary>${t}</details>`;
+}
+function applyBest(c) { SRD.cls[c.cls].best[0].forEach((a, i) => c.ab[a] = STD[i]); }
+/* Вкладки сторінки персонажа */
+const CT = {
+  main(c) {
+    const K = SRD.cls[c.cls], p = prof(c), R = raceOf(c), auto = autoSk(c), all = skillsOf(c), own = c.skills.filter(k => !auto.includes(k)), max = skillMax(c);
+    return `<section><div class="stat">${ABS.map(a => `<div>${AB[a]}<b>${sg(amod(abF(c, a)))}</b>${abF(c, a)}</div>`).join('')}</div><div class="stat" style="margin-top:8px"><div>Хіти<b>${hp(c)}</b>${c.level}d${K.hd}</div><div>Майстерність<b>${sg(p)}</b>&nbsp;</div><div>Швидкість<b>${R ? R.sp : 30} фт</b>${toM(R ? R.sp : 30)} м</div></div></section>`
+      + sec('Навички', `<p class="${own.length > max ? 'over' : 'mut'}">${auto.length ? `● — від раси й передісторії, додано автоматично. ` : ''}На вибір: ${own.length} з ${max}. Пунктир — навичка поза списком класу.</p><div class="chips">${Object.entries(SKILL).map(([k, [t, a]]) => { const on = all.includes(k), au = auto.includes(k); return chip(au ? 'skauto' : 'skill', k, `${au ? '● ' : ''}${t} ${sg(amod(abF(c, a)) + (on ? p : 0))}`, on, K.skills.includes(k) || au ? '' : 'dim'); }).join('')}</div>`)
+      + sec('Рятунки', `<div class="chips">${ABS.map(a => { const on = K.saves.includes(a); return `<span class="tag big">${on ? '● ' : ''}${AB[a]} ${sg(amod(abF(c, a)) + (on ? p : 0))}</span>`; }).join('')}</div><p class="mut">● — рятунок, яким володіє клас.</p>`);
+  },
+  spells(c) {
+    const r = row(c), p = prof(c), m = cmod(c), sl = slots(c), auto = autoS(c), top = maxL(c), rs = raceS(c);
+    const mine = sorted(Object.keys(c.spells).filter(i => !auto.includes(i)).map(getS)), bad = r ? mine.filter(s => !c.spells[s.id].free && !avail(c, s)) : [], by = {};
+    mine.forEach(s => (by[s.lvl] ??= []).push(s));
+    const left = limits(c).some(l => l.have < l.max);
+    return (!r ? sec('Магія', `<p style="margin:0">${CLS[c.cls]} не має власних заклинань${SRD.cls[c.cls].lv ? ' на цьому рівні' : ''}. Спели від раси чи риси можна додати зі сторінки спелу.</p>`)
+      : sec('Магія', `<div class="stat"><div>Складність рятунку<b>${8 + p + m}</b></div><div>Атака закляттям<b>${sg(p + m)}</b></div><div>Найвищий круг<b>${top || '—'}</b></div></div>` + (top || r.c ? limH(c) : '') + nowH(c) + progH(c)
+        + (bad.length ? `<p class="over">Недоступні на цьому рівні чи класі: ${bad.map(s => E(s.uk)).join(', ')}</p>` : '') + (top || r.c ? `<a class="btn ${left ? 'p' : ''} w" href="#/pick/${E(c.id)}">Вибрати спели</a>` : ''))
+        + (top ? `<section><div class="row"><h2 class="g">Слоти</h2>${c.cls === 'warlock' ? '<button class="btn" data-a="rest" data-v="s">Короткий відпочинок</button>' : ''}<button class="btn" data-a="rest" data-v="l">Довгий відпочинок</button></div>${sl.map((n, i) => n ? `<div class="pips"><span>${i + 1} круг</span>${range(0, n - 1).map(k => { const x = k >= n - c.used[i + 1]; return `<button class="pip ${x ? 'used' : ''}" data-a="slot" data-v="${i + 1}:${x ? -1 : 1}" aria-label="${i + 1} круг, слот ${k + 1}: ${x ? 'витрачений' : 'вільний'}"><i></i></button>`; }).join('')}</div>` : '').join('')}</section>` : ''))
+      + (mine.length ? `<h2>Обрані спели</h2>${c.cls === 'wizard' ? '<p class="mut">Зірочка позначає підготовлені на сьогодні.</p>' : ''}${Object.keys(by).map(l => `<h3>${lvlT(+l)}: ${by[l].length}</h3>${by[l].map(s => card(s, null, c, 'char')).join('')}`).join('')}` : '')
+      + (auto.length ? `<h2>Отримані автоматично</h2><p class="mut">Їх дає ${[subS(c).length && `підклас «${E(subT(c))}»`, rs.length && `раса «${raceOf(c).uk}»`].filter(Boolean).join(' і ')}. Вони завжди готові й не займають ліміт.</p>${sorted(auto.map(getS)).map(s => card(s, null, c, 'char')).join('')}` : '');
+  },
+  feat(c) {
+    const K = SRD.cls[c.cls], S = subOk(c) ? SRD.sub[c.sub] : null, R = raceOf(c), B = SRD.bgs[c.bg], now = L => L.filter(f => f[0] <= c.level), next = [...K.f, ...(S?.f || [])].filter(f => f[0] > c.level).sort((a, b) => a[0] - b[0]);
+    const optH = (title, n, list, sel, act, v) => `<section><h2>${title}</h2><p class="${sel.length > n ? 'over' : 'mut'}">Обрано ${sel.length} з ${n}</p>${sel.map(x => { const o = list.find(i => i[0] === x); return o ? `<p class="ft"><b>${E(o[0])}</b><br>${E(o[1])}</p>` : ''; }).join('')}<details ${sel.length < n ? 'open' : ''}><summary>Вибрати зі списку</summary>${list.filter(o => !o[2] || o[2] <= c.level).map(o => `<button type="button" class="pickrow ${sel.includes(o[0]) ? 'on' : ''}" aria-pressed="${sel.includes(o[0])}" data-a="${act}" data-v="${E(v + o[0])}"><b>${E(o[0])}</b><small>${E(o[1])}</small></button>`).join('')}</details></section>`;
+    return sec('Уміння: ' + CLS[c.cls], featH(now(K.f))) + (S && now(S.f).length ? sec(S.uk, featH(now(S.f))) : '') + (c.level >= subLvl(c.cls) && !c.sub ? `<section><p style="margin:0">Час обрати підклас. <a href="#/charedit/${E(c.id)}">Обрати</a></p></section>` : '')
+      + optGroups(c).map(g => optH(g.o.uk, g.n, g.o.l, c.opts[g.k], 'opt', g.k + ':')).join('')
+      + (R ? sec('Раса: ' + R.uk, `<p style="margin:0">${raceLine(R)} ${E(R.d)}</p>`) : '') + (B ? sec('Передісторія: ' + B.uk, `<p style="margin:0">${E(B.t)}. ${E(B.d)}</p>`) : '')
+      + (asiMax(c) - Object.values(c.up).reduce((a, b) => a + b, 0) > 1 || c.race === 'human-variant' || c.feats.length ? optH('Риси', (c.race === 'human-variant' ? 1 : 0) + Math.floor((asiMax(c) - Object.values(c.up).reduce((a, b) => a + b, 0)) / 2), SRD.feats, c.feats, 'feat', '').replace('<details open>', '<details>') : '')
+      + (next.length ? `<details class="det"><summary><b>Що буде далі</b> <small>${next.length} умінь</small></summary>${featH(next)}</details>` : '');
+  },
+  note: c => sec('Нотатки', `<textarea data-i="note" aria-label="Нотатки" placeholder="Спорядження, історія, цілі" style="min-height:260px">${E(c.note)}</textarea>`)
+};
+
 /* ---------- Екрани ---------- */
 const V = {
   spells() {
@@ -99,7 +151,7 @@ const V = {
     head('Фільтри', 1);
     $('#main').innerHTML = `<div data-c="${E(c)}" id="fl">`
       + (ch ? sec('Доступність', `<label class="row"><input type="checkbox" data-i="all" data-c="${E(c)}" ${f.all ? 'checked' : ''}><span class="g">Показувати спели інших класів і вищих кругів</span></label>`)
-        : sec('Клас', `<div class="grid"><label class="f">Клас<select data-i="cls" data-c="main">${opts(CASTERS, f.cls, 'Усі класи')}</select></label><label class="f">Підклас<select data-i="sub" data-c="main" ${f.cls ? '' : 'disabled'}>${opts(subsOf(f.cls), f.sub, 'Без підкласу')}</select></label></div>`))
+        : sec('Клас', chips(CASTERS, [f.cls], 'fcls') + (f.cls && Object.keys(subsOf(f.cls)).some(k => SRD.sub[k].spells.length) ? `<h3>Разом зі спелами підкласу</h3>${chips(only(subsOf(f.cls), k => SRD.sub[k].spells.length), [f.sub], 'fsub')}` : '')))
       + g('Круг', Object.fromEntries(range(0, 9).map(n => [n, n])), 'lvl') + g('Призначення', TAG, 'tags') + g('Де допоможе', SIT, 'sit')
       + g('Джерело', srcs, 'src', k => have.has(k) ? '' : 'dim') + g('Школа', SCHOOL, 'school') + g('Тип шкоди', DT, 'dt')
       + g('Час накладання', TIME, 'time') + g('Рятунок', AB, 'save') + g('Інше', MISC, 'misc')
@@ -119,7 +171,7 @@ const V = {
     const dn = [s.dmg?.note, s.dmg?.rep && 'Може завдавати шкоди повторно'].filter(Boolean).join('. ');
     const hasMod = [s.dmg?.at, s.heal].some(x => x && Object.values(x).some(v => v.includes('МОД')));
     head(s.uk, 1, s.mine ? `<button data-a="go" data-v="#/edit/${E(s.id)}" aria-label="Редагувати">✎</button>` : '');
-    $('#main').innerHTML = `<section><p class="mut" style="margin-top:0">${E(s.en)}${s.en ? ' · ' : ''}${lvlT(s.lvl)} · ${SCHOOL[s.school]} · ${E(s.src)}</p><dl>`
+    $('#main').innerHTML = `<section><p class="mut" style="margin-top:0">${E(s.en)}${s.en ? ' · ' : ''}${s.ru ? E(s.ru) + ' · ' : ''}${lvlT(s.lvl)} · ${SCHOOL[s.school]} · ${E(s.src)}</p><dl>`
       + d('Час', E(timeT(s.time)) + (s.rit ? ' (можна ритуалом)' : '')) + d('Дистанція', E(rangeT(s.range))) + d('Зона', E(areaT(s.area)))
       + d('Компоненти', [...s.comp].map(c => ({ V: 'голос', S: 'жест', M: 'матеріал' })[c]).join(', ') + (s.mat ? ` <span class="mut">(${E(s.mat)})</span>` : ''))
       + d('Тривалість', E(durT(s.dur)) + (s.conc ? ', <b>концентрація</b>' : '')) + d('Рятунок', s.save ? AB[s.save] + (s.half ? ' (успіх: половина шкоди)' : '') : '')
@@ -142,36 +194,61 @@ const V = {
   char(id) {
     const c = getC(id);
     if (!c) return go('#/chars');
-    const K = SRD.cls[c.cls], r = row(c), p = prof(c), m = cmod(c), sl = slots(c), auto = autoS(c), top = maxL(c), maxSk = skillMax(c);
-    const mine = sorted([...new Set([...auto, ...Object.keys(c.spells)])].map(getS));
-    const bad = mine.filter(s => !auto.includes(s.id) && !c.spells[s.id].free && !avail(c, s)), by = {};
-    mine.forEach(s => (by[s.lvl] ??= []).push(s));
+    const R = raceOf(c);
     head(c.name, 1, `<button data-a="go" data-v="#/charedit/${E(id)}" aria-label="Редагувати персонажа">✎</button>`);
-    $('#main').innerHTML = `<section><p style="margin:0 0 10px">${CLS[c.cls]}, рівень ${c.level}${subT(c) ? ' · ' + E(subT(c)) : ''}${c.sub === 'land' ? ` (${LAND[c.land].toLowerCase()})` : ''}</p><div class="stat">${Object.keys(AB).map(a => `<div>${AB[a]}<b>${sg(amod(c.ab[a]))}</b>${c.ab[a]}</div>`).join('')}</div></section>`
-      + (!r ? sec('Магія', `<p style="margin:0">У класу «${CLS[c.cls]}» немає власних заклинань. Спели від раси чи риси можна додати зі сторінки спелу.</p>`)
-        : sec('Магія', `<div class="stat"><div>Складність рятунку<b>${8 + p + m}</b></div><div>Атака закляттям<b>${sg(p + m)}</b></div><div>Найвищий круг<b>${top || '—'}</b></div></div>`
-          + (top || r.c ? limH(c) : `<p class="mut">${CLS[c.cls]} отримує заклинання з 2 рівня.</p>`)
-          + (bad.length ? `<p class="over">Недоступні на цьому рівні чи класі: ${bad.map(s => E(s.uk)).join(', ')}</p>` : '')
-          + `<a class="btn p w" href="#/pick/${E(id)}">Вибрати спели</a>`)
-        + (top ? `<section><div class="row"><h2 class="g">Слоти</h2>${c.cls === 'warlock' ? '<button class="btn" data-a="rest" data-v="s">Короткий відпочинок</button>' : ''}<button class="btn" data-a="rest" data-v="l">Довгий відпочинок</button></div>${sl.map((n, i) => n ? `<div class="pips"><span>${i + 1} круг</span>${range(0, n - 1).map(k => { const u = k >= n - c.used[i + 1]; return `<button class="pip ${u ? 'used' : ''}" data-a="slot" data-v="${i + 1}:${u ? -1 : 1}" aria-label="${i + 1} круг, слот ${k + 1}: ${u ? 'витрачений' : 'вільний'}"><i></i></button>`; }).join('')}</div>` : '').join('')}</section>` : ''))
-      + (mine.length ? `<h2>Мої спели</h2>${c.cls === 'wizard' ? '<p class="mut">Зірочка позначає підготовлені на сьогодні.</p>' : ''}${auto.length ? `<p class="mut">Від підкласу, поза лімітом: ${auto.map(i => E(getS(i).uk)).join(', ')}</p>` : ''}${Object.keys(by).map(l => `<h3>${lvlT(+l)}</h3>${by[l].map(s => card(s, null, c, 'char')).join('')}`).join('')}` : '')
-      + sec('Навички', `<p class="${c.skills.length > maxSk ? 'over' : 'mut'}">Обрано ${c.skills.length} з ${maxSk}: ${K.skillN} від класу${maxSk > K.skillN + 2 ? ', 3 від Колегії знань' : ''} і 2 від передісторії. Пунктиром позначені навички поза списком класу.</p><div class="chips">${Object.entries(SKILL).map(([k, [t, a]]) => { const on = c.skills.includes(k); return chip('skill', k, `${t} ${sg(amod(c.ab[a]) + (on ? p : 0))}`, on, K.skills.includes(k) ? '' : 'dim'); }).join('')}</div>`)
-      + sec('Рятунки', `<div class="chips">${Object.keys(AB).map(a => { const on = K.saves.includes(a); return `<span class="tag big">${on ? '● ' : ''}${AB[a]} ${sg(amod(c.ab[a]) + (on ? p : 0))}</span>`; }).join('')}</div><p class="mut">● — рятунок, яким володіє клас. Бонус майстерності ${sg(p)}, кістка хітів d${K.hd}.</p>`)
-      + sec('Нотатки', `<textarea data-i="note" aria-label="Нотатки" placeholder="Уміння, спорядження, історія">${E(c.note)}</textarea>`);
+    $('#main').innerHTML = `<p style="margin:0 0 10px">${[R?.uk, `${CLS[c.cls]}, рівень ${c.level}`, E(subT(c)), c.sub === 'land' && LAND[c.land], SRD.bgs[c.bg]?.uk].filter(Boolean).join(' · ')}</p>
+    <div class="tabs" role="tablist">${[['main', 'Головне'], ['spells', 'Спели'], ['feat', 'Уміння'], ['note', 'Нотатки']].map(([k, t]) => `<button role="tab" aria-selected="${ctab === k}" class="${ctab === k ? 'on' : ''}" data-a="ctab" data-v="${k}">${t}</button>`).join('')}</div>` + CT[ctab](c);
   },
 
   charedit(id) {
+    const isNew = id === 'new';
     if (!draft || draft.for !== id) {
       const c = getC(id);
-      if (id !== 'new' && !c) return go('#/chars');
-      draft = { for: id, ...(c ? structuredClone(c) : { id: uid(), name: '', cls: 'wizard', sub: '', subName: '', land: 'forest', level: 1, ab: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 }, skills: [], spells: {}, used: Array(10).fill(0), note: '' }) };
+      if (!isNew && !c) return go('#/chars');
+      draft = { for: id, ...(c ? structuredClone(c) : { ...clean({ chars: [{ id: 'x' }] }).chars[0], id: uid(), name: '', method: 'std' }) };
+      if (isNew) applyBest(draft);
     }
-    const c = draft, sl = SUBLVL[c.cls] || 3, key = SRD.cls[c.cls].ability;
-    head(id === 'new' ? 'Новий персонаж' : 'Редагування', 1);
-    $('#main').innerHTML = `<section><label class="f">Ім'я<input data-d="name" value="${E(c.name)}" maxlength="60"></label><div class="grid"><label class="f">Клас<select data-d="cls">${opts(CLS, c.cls)}</select></label><label class="f">Рівень<select data-d="level">${opts(Object.fromEntries(range(1, 20).map(n => [n, n])), c.level)}</select></label></div>`
-      + (c.level >= sl ? `<label class="f">Підклас<select data-d="sub">${opts({ ...subsOf(c.cls), other: 'Інший (впишу сам)' }, c.sub, 'Не обрано')}</select></label>${c.sub === 'other' ? `<label class="f">Назва підкласу<input data-d="subName" value="${E(c.subName)}" maxlength="60"></label>` : ''}${c.sub === 'land' ? `<label class="f">Місцевість<select data-d="land">${opts(LAND, c.land)}</select></label>` : ''}` : `<p class="mut">Підклас цей клас обирає на ${sl} рівні.</p>`) + '</section>'
-      + sec('Характеристики', `<div class="ab">${Object.keys(AB).map(a => `<label>${AB[a]}${key === a ? ' ✦' : ''}<input type="number" inputmode="numeric" min="1" max="30" data-d="ab.${a}" value="${c.ab[a]}"></label>`).join('')}</div>${key ? '<p class="mut">✦ — від цієї характеристики залежить магія.</p>' : ''}`)
-      + `<button class="btn p w" data-a="saveChar">Зберегти</button>${id !== 'new' ? '<button class="btn bad w" data-a="delChar">Видалити персонажа</button>' : ''}`;
+    const c = draft, K = SRD.cls[c.cls], key = castAb(c), sl = subLvl(c.cls), R = raceOf(c), B = SRD.bgs[c.bg], spent = ABS.reduce((t, a) => t + (COST[c.ab[a]] ?? 0), 0);
+    head(isNew ? 'Новий персонаж' : 'Редагування', 1);
+    const radio = (a, v, on, t, d) => `<button type="button" class="pickrow ${on ? 'on' : ''}" aria-pressed="${on}" data-a="${a}" data-v="${v}"><b>${t}</b>${d ? `<small>${d}</small>` : ''}</button>`;
+    const abIn = a => c.method === 'std' ? `<select data-ab="${a}" aria-label="${AB[a]}">${STD.map(n => `<option${c.ab[a] === n ? ' selected' : ''}>${n}</option>`).join('')}</select>`
+      : c.method === 'buy' ? `<div class="step"><button data-a="buy" data-v="${a}:-1" ${c.ab[a] <= 8 ? 'disabled' : ''} aria-label="${AB[a]} менше">−</button><span>${c.ab[a]}</span><button data-a="buy" data-v="${a}:1" ${c.ab[a] >= 15 || spent - COST[c.ab[a]] + COST[c.ab[a] + 1] > 27 ? 'disabled' : ''} aria-label="${AB[a]} більше">+</button></div>`
+        : `<input type="number" inputmode="numeric" min="1" max="30" data-ab="${a}" value="${c.ab[a]}" aria-label="${AB[a]}">`;
+    const asi = asiMax(c), used = asiUsed(c);
+    $('#main').innerHTML = `<section><label class="f">Ім'я<input data-d="name" value="${E(c.name)}" maxlength="60"></label><label class="f">Рівень<select data-d="level">${opts(Object.fromEntries(range(1, 20).map(n => [n, n])), c.level)}</select></label></section>`
+      + sec('Клас', chips(CLS, [c.cls], 'ecls')
+        + (c.level >= sl ? `<h3>Підклас</h3>${Object.keys(subsOf(c.cls)).map(k => radio('esub', k, c.sub === k, SUB[k], SRD.sub[k].sum)).join('')}${radio('esub', 'other', c.sub === 'other', 'Інший', 'Не з Книги гравця, впишу назву сам')}${c.sub === 'other' ? `<label class="f">Назва підкласу<input data-d="subName" value="${E(c.subName)}" maxlength="60"></label>` : ''}${c.sub === 'land' ? `<h3>Місцевість</h3>${chips(LAND, [c.land], 'eland')}` : ''}` : `<p class="mut">Підклас обереш на ${sl} рівні.</p>`))
+      + sec('Раса', `<select data-d="race" aria-label="Раса">${opts(Object.fromEntries(Object.entries(SRD.races).map(([k, r]) => [k, r.uk])), c.race, 'Не обрано')}</select>${R ? `<p class="mut">${raceLine(R)}<br>${E(R.d)}</p>` : ''}${R?.any ? `<h3>+1 до ${R.any} характеристик</h3>${chips(only(AB, a => !R.ab[a]), c.rch, 'erch')}` : ''}`)
+      + sec('Передісторія', `<select data-d="bg" aria-label="Передісторія">${opts(Object.fromEntries(Object.entries(SRD.bgs).map(([k, r]) => [k, r.uk])), c.bg, 'Не обрано')}</select>${B ? `<p class="mut">Навички: ${B.sk.map(k => SKILL[k][0]).join(', ')}. ${E(B.t)}.<br>${E(B.d)}</p>` : ''}`)
+      + sec('Характеристики', chips({ std: '15 14 13 12 10 8', buy: '27 очок', man: 'Вручну' }, [c.method], 'method')
+        + `<p class="mut">${{ std: 'Стандартний набір: розстав шість чисел. Якщо обрати зайняте число, характеристики поміняються місцями.', buy: `Купівля очок: від 8 до 15, витрачено ${spent} з 27.`, man: 'Впиши свої числа, наприклад після кидків 4d6.' }[c.method]}</p>`
+        + `<div class="abs"><span></span><small>База</small><small>Раса</small><small>${asi ? 'Рівні' : ''}</small><small>Разом</small>${ABS.map(a => `<b>${AB[a]}${key === a ? ' ✦' : ''}</b>${abIn(a)}<span>${raceBon(c, a) ? '+' + raceBon(c, a) : ''}</span>${asi ? `<button class="upb" data-a="up" data-v="${a}" aria-label="Підвищення: ${AB[a]}">+${c.up[a]}</button>` : '<span></span>'}<strong>${abF(c, a)} <small>(${sg(amod(abF(c, a)))})</small></strong>`).join('')}</div>`
+        + (key ? '<p class="mut">✦ — від цієї характеристики залежить магія.</p>' : '') + (asi ? `<p class="${used > asi ? 'over' : 'mut'}">Підвищення за рівні: ${used} з ${asi} очок (риса коштує 2). Натискай числа у стовпці «Рівні», щоб додати. Коли очки скінчаться, натиск скидає число до нуля.</p>` : '')
+        + (c.method !== 'man' ? `<button class="btn" data-a="best">Розставити для класу «${CLS[c.cls]}»</button>` : ''))
+      + (row(c) || K.lv ? sec('Магія', nowH(c) + progH(c)) : '')
+      + `<button class="btn p w" data-a="saveChar">Зберегти</button>${!isNew ? '<button class="btn bad w" data-a="delChar">Видалити персонажа</button>' : ''}`;
+  },
+
+  ref(kind, id) {
+    const X = SRD.ref[kind];
+    if (kind === 'class' && Object.hasOwn(SRD.cls, id || '')) {
+      const K = SRD.cls[id], ch = { ...clean({ chars: [{ id: 'x', cls: id }] }).chars[0], level: 20 };
+      ch.ab = Object.fromEntries(ABS.map(a => [a, 16]));
+      head(CLS[id], 1);
+      $('#main').innerHTML = sec('Основне', `<p style="margin:0">Кістка хітів d${K.hd}. Рятунки: ${K.saves.map(a => AB[a]).join(', ')}. Навичок на вибір: ${K.skillN}. Підвищення характеристик на рівнях: ${K.asi.join(', ')}.</p>`)
+        + (K.lv ? sec('Спели за рівнями', progH(ch, 1) + (PREP.includes(id) ? '<p class="mut">Підготовлені пораховано для характеристики 16 (+3).</p>' : '')) : '') + sec('Уміння класу', featH(K.f))
+        + `<h2>Підкласи</h2>` + Object.keys(subsOf(id)).map(k => `<details class="det"><summary><b>${SUB[k]}</b> <small>${SRD.sub[k].en}<br>${SRD.sub[k].sum}</small></summary>${featH(SRD.sub[k].f)}${SRD.sub[k].spells.length && k !== 'land' ? `<h3>Спели підкласу</h3>${subSpH(k)}` : ''}</details>`).join('');
+      return;
+    }
+    const titles = { classes: 'Класи', races: 'Раси', bgs: 'Передісторії', feats: 'Риси', opts: 'Варіанти вмінь' };
+    if (!X && !titles[kind]) return go('#/more');
+    head(X?.uk || titles[kind], 1);
+    const L = (a) => `<section>${a.map(([n, d, lv]) => `<p class="ft"><b>${E(n)}</b>${lv ? ` <small>з ${lv} рівня</small>` : ''}<br>${E(d)}</p>`).join('')}</section>`;
+    $('#main').innerHTML = kind === 'classes' ? Object.entries(CLS).map(([k, t]) => `<div class="card"><a href="#/ref/class/${k}"><b>${t}</b><br><small>${Object.keys(subsOf(k)).map(x => SUB[x]).join(', ')}</small></a></div>`).join('')
+      : kind === 'races' ? L(Object.values(SRD.races).map(r => [r.uk, raceLine(r) + ' ' + r.d])) : kind === 'feats' ? L(SRD.feats)
+        : kind === 'bgs' ? L(Object.values(SRD.bgs).map(b => [b.uk, `${b.sk.map(k => SKILL[k][0]).join(', ')}. ${b.t}. ${b.d}`]))
+          : kind === 'opts' ? Object.values(SRD.opts).map(o => `<h2>${o.uk}</h2>${L(o.l)}`).join('')
+            : X.l ? L(X.l) : Object.entries(X.g).map(([t, r]) => sec(t, `<div class="scroll"><table><tr>${X.h.map(h => `<th>${h}</th>`).join('')}</tr>${r.map(x => `<tr>${x.map(v => `<td>${E(v)}</td>`).join('')}</tr>`).join('')}</table></div>`)).join('');
   },
 
   pick(id) {
@@ -221,16 +298,17 @@ const V = {
     head('Ще');
     $('#main').innerHTML = sec('Вигляд', `<button class="btn" data-a="theme">${db.dark ? 'Увімкнути світлу тему' : 'Увімкнути темну тему'}</button>`)
       + sec('Резервна копія', `<p>Персонажі, папки та свої спели зберігаються лише на цьому пристрої. Збережи файл, щоб не втратити їх або перенести на інший.</p><div class="row"><button class="btn p" data-a="export">Зберегти у файл</button><label class="btn">Відновити з файлу<input type="file" id="imp" accept=".json,application/json"></label></div>${canSave ? '' : '<p class="over">Браузер не дозволяє зберігати дані. Зміни зникнуть після закриття.</p>'}`)
+      + sec('Довідник', `<div class="chips">${[['classes', 'Класи й підкласи'], ['races', 'Раси'], ['bgs', 'Передісторії'], ['feats', 'Риси'], ['opts', 'Стилі, прийоми, виклики'], ['weapons', 'Зброя'], ['armor', 'Обладунки'], ['cond', 'Стани'], ['act', 'Дії в бою']].map(([k, t]) => `<a class="btn" href="#/ref/${k}">${t}</a>`).join('')}</div>`)
       + sec('Свої спели', `<p>Додано: ${db.custom.length}</p><a class="btn" href="#/edit/new">Додати спел</a>`)
       + sec('Метри', '<p style="margin:0">Рахуємо, як прийнято у D&amp;D: 5 футів = 1,5 м, і завжди округлюємо вгору. Тому 5 фт = 2 м, 20 фт = 6 м, 25 фт = 8 м.</p>')
-      + sec('Про дані', '<p class="mut" style="margin:0">This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.<br><br>Дані взято з проєкту 5e-bits/5e-database і змінено: додано українські назви, мітки й метри, виправлено частину зон і шкоди. Неофіційний застосунок.</p>');
+      + sec('Про дані', '<p class="mut" style="margin:0">This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.<br><br>Дані взято з проєкту 5e-bits/5e-database і змінено: додано українські назви, мітки й метри, виправлено частину зон, шкоди та списків класів. Решта механіки переказана коротко власними словами. Неофіційний застосунок, не пов’язаний з Wizards of the Coast.</p>');
   }
 };
 const NAV = [['spells', 'Спели', 'M3 5c4-1 7 0 9 2 2-2 5-3 9-2v14c-4-1-7 0-9 2-2-2-5-3-9-2zM12 7v14'], ['chars', 'Персонажі', 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-5 4-7 8-7s8 2 8 7'], ['folders', 'Папки', 'M3 6h6l2 3h10v11H3z'], ['more', 'Ще', 'M4 7h16M4 12h16M4 17h16']];
-const PARENT = { filter: 'spells', spell: 'spells', edit: 'spells', char: 'chars', charedit: 'chars', pick: 'chars', folder: 'folders' };
+const PARENT = { filter: 'spells', spell: 'spells', edit: 'spells', char: 'chars', charedit: 'chars', pick: 'chars', folder: 'folders', ref: 'more' };
 
 /* ---------- Маршрути ---------- */
-const scrolls = {}, KEEP = ['spells', 'chars', 'char', 'pick', 'folder', 'folders'];
+const scrolls = {}, KEEP = ['spells', 'chars', 'char', 'pick', 'folder', 'folders', 'ref'];
 let cur = location.hash, depth = 0;
 const parts = () => { try { return location.hash.replace(/^#\//, '').split('/').map(decodeURIComponent); } catch (e) { return ['spells']; } };
 function render(keep) {
@@ -269,6 +347,25 @@ const ACT = {
     if (over) toast(`Понад ліміт! ${over.t}: ${over.have} з ${over.max}`);
     done();
   },
+  ctab(v) { ctab = v; render(); },
+  fcls(v) { const f = db.f; f.cls = f.cls === v ? '' : v; f.sub = ''; done(); },
+  fsub(v) { const f = db.f; f.sub = f.sub === v ? '' : v; done(); },
+  ecls(v) { draft.cls = v; draft.sub = ''; if (draft.for === 'new' && draft.method === 'std') applyBest(draft); render(1); },
+  esub(v) { draft.sub = draft.sub === v ? '' : v; render(1); },
+  eland(v) { draft.land = v; render(1); },
+  erch(v) { draft.rch = tog(draft.rch, v).slice(-raceOf(draft).any); render(1); },
+  best() { applyBest(draft); draft.method = 'std'; render(1); },
+  method(v) {
+    const c = draft; c.method = v;
+    if (v === 'std' && ABS.map(a => c.ab[a]).sort((a, b) => b - a).join() !== STD.join()) applyBest(c);
+    if (v === 'buy' && (ABS.some(a => COST[c.ab[a]] == null) || ABS.reduce((t, a) => t + COST[c.ab[a]], 0) > 27)) ABS.forEach(a => c.ab[a] = 8);
+    render(1);
+  },
+  buy(v) { const [a, d] = v.split(':'); draft.ab[a] += +d; render(1); },
+  up(a) { const c = draft; if (asiUsed(c) < asiMax(c) && abF(c, a) < 20) c.up[a]++; else c.up[a] = 0; render(1); },
+  skauto() { toast('Ця навичка від раси або передісторії'); },
+  opt(v) { const c = curC(), i = v.indexOf(':'), k = v.slice(0, i); c.opts[k] = tog(c.opts[k], v.slice(i + 1)); done(); },
+  feat(v) { const c = curC(); c.feats = tog(c.feats, v); done(); },
   prep(v) { const s = curC().spells[v]; s.prep = !s.prep; done(); },
   skill(v) { const c = curC(); c.skills = tog(c.skills, v); done(); },
   slot(v) { const c = curC(), [l, d] = v.split(':').map(Number); c.used[l] = int(c.used[l] + d, 0, slots(c)[l - 1], 0); done(); },
@@ -276,7 +373,8 @@ const ACT = {
   saveChar() {
     const { for: w, ...c } = draft; c.name = c.name.trim();
     if (!c.name) return toast("Впиши ім'я персонажа");
-    if (c.level < (SUBLVL[c.cls] || 3)) c.sub = '';
+    if (c.level < subLvl(c.cls) || c.sub !== 'other' && !subOk(c)) c.sub = '';
+    if (w === 'new') { const au = autoSk(c), n = skillMax(c), L = [...SRD.cls[c.cls].best[1], ...SRD.cls[c.cls].skills]; c.skills = [...new Set(L)].filter(k => !au.includes(k)).slice(0, Math.min(n, SRD.cls[c.cls].skillN)); ctab = 'main'; }
     const sl = slots(c); c.used = c.used.map((n, i) => i ? Math.min(n, sl[i - 1]) : 0);
     const i = db.chars.findIndex(x => x.id === c.id);
     if (i < 0) db.chars.push(c); else db.chars[i] = c;
@@ -347,7 +445,7 @@ document.addEventListener('input', e => {
   const t = e.target, d = t.dataset;
   if (d.i === 'q') { ctxF(d.c).q = t.value; save(); drawList(d.c); }
   if (d.i === 'note') { curC().note = t.value; save(); }
-  if (d.d && t.tagName !== 'SELECT') { if (d.d.startsWith('ab.')) draft.ab[d.d.slice(3)] = int(t.value, 1, 30, 10); else draft[d.d] = t.value; }
+  if (d.d && t.tagName !== 'SELECT') draft[d.d] = t.value;
   if (d.x === 'rn') draft.range = int(t.value, 1, 99999, 5) + ' feet';
   if (d.x === 'an') draft.area[1] = int(t.value, 1, 99999, 5);
 });
@@ -355,14 +453,18 @@ document.addEventListener('change', e => {
   const t = e.target, d = t.dataset;
   if (t.id === 'imp') return importFile(t);
   if (d.i === 'free') { getC(parts()[2]).spells[parts()[1]].free = t.checked; save(); }
-  if (['sort', 'slot', 'cls', 'sub', 'all'].includes(d.i)) {
+  if (d.ab) {
+    const v = int(t.value, 1, 30, 10);
+    if (draft.method === 'std') { const o = ABS.find(a => a !== d.ab && draft.ab[a] === v); if (o) draft.ab[o] = draft.ab[d.ab]; } // міняємо місцями
+    draft.ab[d.ab] = v; return render(1);
+  }
+  if (['sort', 'slot', 'all'].includes(d.i)) {
     const f = ctxF(d.c);
     f[d.i] = d.i === 'slot' ? +t.value : d.i === 'all' ? t.checked : t.value;
-    if (d.i === 'cls') f.sub = '';
     if (d.i === 'sort') { f.desc = ['dmg', 'heal', 'area', 'range'].includes(t.value); if (!['dmg', 'heal'].includes(t.value)) f.slot = 0; }
     done();
   }
-  if (d.d && t.tagName === 'SELECT') { draft[d.d] = ['level', 'lvl'].includes(d.d) ? +t.value : t.value; if (d.d === 'cls') draft.sub = ''; render(1); }
+  if (d.d && t.tagName === 'SELECT') { draft[d.d] = ['level', 'lvl'].includes(d.d) ? +t.value : t.value; if (d.d === 'race') draft.rch = []; render(1); }
   if (d.x === 'rk') { draft.range = t.value === 'feet' ? '60 feet' : t.value; render(1); }
   if (d.x === 'ak') { draft.area = t.value ? [t.value, draft.area?.[1] || 20] : undefined; render(1); }
 });

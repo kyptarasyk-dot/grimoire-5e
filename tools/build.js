@@ -2,6 +2,8 @@
 // Запуск: node tools/build.js
 const fs = require('fs'), path = require('path');
 const rd = f => JSON.parse(fs.readFileSync(path.join(__dirname, 'srd', f + '.json'), 'utf8'));
+const ru = JSON.parse(fs.readFileSync(path.join(__dirname, 'spells_ru.json'), 'utf8'));
+const PC = require('./phb_classes.js'), PM = require('./phb_misc.js');
 const spells = rd('spells'), levels = rd('Levels'), classes = rd('Classes'), subs = rd('Subclasses');
 const uk = {};
 for (const l of fs.readFileSync(path.join(__dirname, 'spells_uk.txt'), 'utf8').trim().split(/\r?\n/)) {
@@ -76,36 +78,57 @@ function dmg(x) {
   return { at, types: d.damage_type ? [d.damage_type.index] : [] };
 }
 const isLand = p => p.prerequisites.find(q => q.index.startsWith('circle-of-the-land-'));
+// Помилки бази у списках класів, виправлено за Книгою гравця
+const ADD = { 'faerie-fire': 'bard', 'meld-into-stone': 'druid', divination: 'cleric' };
+const DEL = { 'create-food-and-water': 'druid', divination: 'druid', 'arcane-eye': 'cleric' };
+const clsOf = x => { const a = x.classes.map(c => c.index).filter(c => c !== DEL[x.index]); if (ADD[x.index] && !a.includes(ADD[x.index])) a.push(ADD[x.index]); return a; };
+const sitOf = s => [...new Set(s.replace(/[DWR]/g, 'O'))].join(''); // підземелля, подорож і привал зведено в «поза боєм»
+const scale = (base, inc, lvl) => {
+  const at = {};
+  if (!lvl) [1, 5, 11, 17].forEach((l, i) => at[l] = base.replace(/(\d+)d/g, (_, n) => n * (i + 1) + 'd'));
+  else for (let l = lvl; l <= 9; l++) { if (l > lvl && !inc) break; at[l] = addDice(base, inc, l - lvl); }
+  return at;
+};
 const out = spells.map(x => {
   const a = x.index in AREA ? AREA[x.index] : x.area_of_effect ? [x.area_of_effect.type, x.area_of_effect.size] : null;
   const d = dmg(x); if (d) { if (REPEAT.has(x.index)) d.rep = 1; if (!d.note) d.note = NOTE[x.index]; }
   const h = {}; for (const k in x.heal_at_slot_level || {}) h[k] = norm(x.heal_at_slot_level[k]);
   return { id: x.index, uk: uk[x.index].name, en: x.name, lvl: x.level, school: x.school.index, src: 'PHB',
-    cls: x.classes.map(c => c.index), time: x.casting_time, range: x.range, area: a || undefined, comp: x.components.join(''),
+    cls: clsOf(x), time: x.casting_time, range: x.range, area: a || undefined, comp: x.components.join(''),
     mat: x.material, dur: x.duration, conc: x.concentration ? 1 : 0, rit: x.ritual ? 1 : 0,
     save: x.dc ? x.dc.dc_type.index : undefined, half: x.dc && x.dc.dc_success === 'half' ? 1 : undefined, atk: x.attack_type,
-    dmg: d || undefined, heal: Object.keys(h).length ? h : undefined, tags: uk[x.index].p, sit: uk[x.index].s,
+    dmg: d || undefined, heal: Object.keys(h).length ? h : undefined, tags: uk[x.index].p, sit: sitOf(uk[x.index].s),
     desc: x.desc.join('\n\n'), hi: (x.higher_level || []).join('\n\n') || undefined };
 });
+out.push(...require('./phb_spells.js')(scale));
+for (const s of out) { s.ru = ru[s.id]; if (!s.ru) throw Error('немає рос. назви ' + s.id); }
+const ids = new Set(out.map(s => s.id));
 const cls = {};
 for (const c of classes) {
   const ch = c.proficiency_choices.find(p => JSON.stringify(p).includes('"skill-'));
   const rows = levels.filter(l => l.class.index === c.index && !l.subclass).sort((a, b) => a.level - b.level);
   const caster = rows.some(r => r.spellcasting);
   cls[c.index] = { hd: c.hit_die, saves: c.saving_throws.map(s => s.index), skillN: ch.choose,
+    f: PC.CF[c.index], asi: PC.ASI[c.index] || [4, 8, 12, 16, 19], best: PM.BEST[c.index],
     skills: ch.from.options.map(o => o.item.index.replace('skill-', '')),
     ability: caster ? c.spellcasting.spellcasting_ability.index : undefined,
     lv: caster ? rows.map(r => { const s = r.spellcasting || {}; return { c: s.cantrips_known || 0, k: s.spells_known || 0,
       s: [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => s['spell_slots_level_' + n] || 0) }; }) : undefined };
 }
 const sub = {};
+for (const k in PC.SF) sub[k] = { ...PC.SF[k], spells: PC.SS[k] || [] };
 for (const s of subs) {
-  sub[s.index] = { cls: s.class.index, spells: (s.spells || []).map(p => {
+  if (PC.SS[s.index]) continue;
+  sub[s.index].spells = (s.spells || []).map(p => {
     const land = isLand(p); return [p.spell.index, +p.prerequisites[0].index.split('-').pop(), land ? land.index.replace('circle-of-the-land-', '') : undefined];
-  }) };
+  });
 }
+sub.land.spells.push(...PC.UNDERDARK.map(p => [...p, 'underdark']));
+for (const k in sub) for (const [i] of sub[k].spells) if (!ids.has(i)) throw Error(k + ': немає спелу ' + i);
+for (const r of Object.values(PM.RACES)) for (const [i] of r.spells) if (!ids.has(i)) throw Error('раса: немає спелу ' + i);
 fs.writeFileSync(path.join(__dirname, '..', 'app', 'data.js'),
-  '// Згенеровано tools/build.js. Не редагуй вручну.\nconst SRD=' + JSON.stringify({ spells: out, cls, sub }) + ';\n');
+  '// Згенеровано tools/build.js. Не редагуй вручну.\nconst SRD=' + JSON.stringify({ spells: out, cls, sub, races: PM.RACES, bgs: PM.BGS, opts: PM.OPTS, feats: PM.FEATS, ref: PM.REF }) + ';\n');
+console.log(Object.keys(sub).length, 'підкласів,', Object.keys(PM.RACES).length, 'рас,', Object.keys(PM.BGS).length, 'передісторій,', PM.FEATS.length, 'рис,', Object.entries(PM.OPTS).map(([k, o]) => k + ' ' + o.l.length).join(', '));
 console.log(out.length, 'спелів,', out.filter(s => s.dmg).length, 'з дамагом');
 for (const c in cls) if (cls[c].lv) console.log(c, cls[c].ability, 'L5', JSON.stringify(cls[c].lv[4]), 'L20', JSON.stringify(cls[c].lv[19]));
 for (const i of ['scorching-ray', 'ice-storm', 'flame-strike', 'eldritch-blast', 'disintegrate']) console.log(i, JSON.stringify(out.find(s => s.id === i).dmg));
