@@ -3,7 +3,8 @@
 const fs = require('fs'), path = require('path');
 const rd = f => JSON.parse(fs.readFileSync(path.join(__dirname, 'srd', f + '.json'), 'utf8'));
 const ru = JSON.parse(fs.readFileSync(path.join(__dirname, 'spells_ru.json'), 'utf8'));
-const PC = require('./phb_classes.js'), PM = require('./phb_misc.js');
+const PC = require('./phb_classes.js'), PM = require('./phb_misc.js'), PW = require('./phb_weapons.js');
+require('./phb_text.js')(PC.CF, PC.SF);
 const spells = rd('spells'), levels = rd('Levels'), classes = rd('Classes'), subs = rd('Subclasses');
 const uk = {};
 for (const l of fs.readFileSync(path.join(__dirname, 'spells_uk.txt'), 'utf8').trim().split(/\r?\n/)) {
@@ -127,7 +128,8 @@ sub.land.spells.push(...PC.UNDERDARK.map(p => [...p, 'underdark']));
 for (const k in sub) for (const [i] of sub[k].spells) if (!ids.has(i)) throw Error(k + ': немає спелу ' + i);
 for (const r of Object.values(PM.RACES)) for (const [i] of r.spells) if (!ids.has(i)) throw Error('раса: немає спелу ' + i);
 fs.writeFileSync(path.join(__dirname, '..', 'app', 'data.js'),
-  '// Згенеровано tools/build.js. Не редагуй вручну.\nconst SRD=' + JSON.stringify({ spells: out, cls, sub, races: PM.RACES, bgs: PM.BGS, opts: PM.OPTS, feats: PM.FEATS, ref: PM.REF }) + ';\n');
+  '// Згенеровано tools/build.js. Не редагуй вручну.\nconst SRD=' + JSON.stringify({ spells: out, cls, sub, races: PM.RACES, bgs: PM.BGS, opts: PM.OPTS, feats: PM.FEATS, ref: PM.REF,
+    weapons: PW.weapons(PM.REF), armor: PW.armor(PM.REF), prof: PW.PROF, sprof: PW.SPROF, rprof: PW.RPROF }) + ';\n');
 console.log(Object.keys(sub).length, 'підкласів,', Object.keys(PM.RACES).length, 'рас,', Object.keys(PM.BGS).length, 'передісторій,', PM.FEATS.length, 'рис,', Object.entries(PM.OPTS).map(([k, o]) => k + ' ' + o.l.length).join(', '));
 console.log(out.length, 'спелів,', out.filter(s => s.dmg).length, 'з дамагом');
 for (const c in cls) if (cls[c].lv) console.log(c, cls[c].ability, 'L5', JSON.stringify(cls[c].lv[4]), 'L20', JSON.stringify(cls[c].lv[19]));
