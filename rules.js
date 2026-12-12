@@ -2,7 +2,7 @@
 /* Словники, збереження даних, фільтри спелів і правила персонажа. Екрани — в ui.js */
 
 /* ---------- Словники ---------- */
-const CLS = { barbarian: 'Варвар', bard: 'Бард', cleric: 'Клірик', druid: 'Друїд', fighter: 'Воїн', monk: 'Монах', paladin: 'Паладин', ranger: 'Слідопит', rogue: 'Пройдисвіт', sorcerer: 'Чаротворець', warlock: 'Чорнокнижник', wizard: 'Чарівник' };
+const CLS = { barbarian: 'Варвар', bard: 'Бард', cleric: 'Клірик', druid: 'Друїд', fighter: 'Воїн', monk: 'Монах', paladin: 'Паладин', ranger: 'Слідопит', rogue: 'Розбійник', sorcerer: 'Чародій', warlock: 'Чорнокнижник', wizard: 'Маг' };
 const SUB = Object.fromEntries(Object.entries(SRD.sub).map(([k, v]) => [k, v.uk]));
 const SUBLVL = { cleric: 1, sorcerer: 1, warlock: 1, druid: 2, wizard: 2 }; // решта обирає підклас на 3 рівні
 const LAND = { arctic: 'Арктика', coast: 'Узбережжя', desert: 'Пустеля', forest: 'Ліс', grassland: 'Рівнина', mountain: 'Гори', swamp: 'Болото', underdark: "Підзем'я" };
@@ -173,7 +173,7 @@ function hp(ch) {
   return Math.max(n, d + (n - 1) * (d / 2 + 1) + n * (amod(abF(ch, 'con')) + extra));
 }
 
-/* Містичний лицар і містичний пройдисвіт чаклують спелами чарівника */
+/* Містичний лицар і містичний шахрай чаклують спелами мага */
 const THIRD_K = [0, 0, 3, 4, 4, 4, 5, 6, 6, 7, 8, 8, 9, 10, 10, 11, 11, 11, 12, 13];
 const THIRD_S = [[], [], [2], [3], [3], [3], [4, 2], [4, 2], [4, 2], [4, 3], [4, 3], [4, 3], [4, 3, 2], [4, 3, 2], [4, 3, 2], [4, 3, 3], [4, 3, 3], [4, 3, 3], [4, 3, 3, 1], [4, 3, 3, 1]];
 const third = ch => ['eldritchknight', 'trickster'].includes(ch.sub) && subOk(ch) && ch.level >= 3;

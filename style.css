@@ -111,16 +111,15 @@ ul{margin:6px 0;padding-left:20px}
 .tabs button{font-size:14.5px;padding:4px 2px}
 .grp{color:var(--ac);margin:18px 0 8px}
 .ab2{background:var(--card);border-radius:10px;margin-bottom:8px;border-left:5px solid var(--ln)}
-.ab2 summary{display:flex;align-items:center;gap:10px;padding:9px 12px;color:var(--tx);font-weight:400;list-style:none;min-height:54px}
+.ab2 summary,.ab2 .sum{display:flex;gap:10px;padding:10px 12px;color:var(--tx);font-weight:400;list-style:none}
 .ab2 summary::-webkit-details-marker{display:none}
-.ab2 summary::after{content:'▾';color:var(--mut);font-size:18px}
+.ab2 summary::after{content:'▾';color:var(--mut);font-size:18px;align-self:center}
 .ab2[open] summary::after{content:'▴'}
-.rests{margin-top:10px}
-.rests .btn{padding-left:6px;padding-right:6px}
-.ab2 summary span{flex:1;min-width:0}
-.ab2 summary b{font:600 17px/1.25 Georgia,serif;display:block}
-.ab2 summary small{color:var(--mut);font-size:13px}
-.ab2 summary strong{color:var(--ac);text-align:right;max-width:45%;font-size:15px}
+.ab2 summary span,.ab2 .sum span{flex:1;min-width:0}
+.ab2 b{font:600 17px/1.3 Georgia,serif;margin-right:8px}
+.ab2 strong{display:inline-block;color:var(--ac);font-size:15px}
+.ab2 em{display:block;font-style:normal;font-size:15px;line-height:1.4;margin-top:2px}
+.ab2 small{display:block;color:var(--mut);font-size:12.5px;margin-top:3px}
 .ab2>p,.ab2>ul{margin:0;padding:0 14px 10px}
 .ab2>ul{padding-left:32px}
 .ab2 li{margin-bottom:4px}
