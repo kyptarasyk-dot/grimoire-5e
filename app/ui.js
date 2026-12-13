@@ -165,7 +165,7 @@ const CT = {
   },
   spells(c) {
     const r = row(c), p = prof(c), m = cmod(c), sl = slots(c), auto = autoS(c), top = maxL(c), rs = raceS(c);
-    const mine = sorted(Object.keys(c.spells).filter(i => !auto.includes(i)).map(getS)), bad = r ? mine.filter(s => !c.spells[s.id].free && !avail(c, s)) : [], by = {};
+    const mine = sorted(Object.keys(c.spells).filter(i => !auto.includes(i)).map(getS)), bad = badSp(c), by = {};
     mine.forEach(s => (by[s.lvl] ??= []).push(s));
     const left = limits(c).some(l => l.have < l.max);
     return (!r ? sec('Магія', `<p style="margin:0">${CLS[c.cls]} не має власних заклинань${SRD.cls[c.cls].lv ? ' на цьому рівні' : ''}. Спели від раси чи риси можна додати зі сторінки спелу.</p>`)
