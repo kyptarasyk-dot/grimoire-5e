@@ -200,6 +200,12 @@ const raceS = ch => (raceOf(ch)?.spells || []).filter(p => p[1] <= ch.level).map
 const autoS = ch => [...new Set([...subS(ch), ...raceS(ch)])];
 const onList = (ch, s) => s.cls.includes(listCls(ch)) || subOk(ch) && subSpells(ch.sub, ch.land, ch.level).includes(s.id);
 const avail = (ch, s) => onList(ch, s) && (s.lvl ? s.lvl <= maxL(ch) : (row(ch)?.c || 0) > 0);
+/* Спели з порушенням: чужі для класу або зависокого круга. Барду «Таємниці магії» дозволяють 2, 4, 6 чужих спелів з 10, 14, 18 рівня */
+const badSp = ch => {
+  if (!row(ch)) return [];
+  let left = ch.cls === 'bard' ? [10, 14, 18].filter(l => ch.level >= l).length * 2 : 0;
+  return ownSp(ch).map(x => x[0]).filter(s => !avail(ch, s) && !(s.lvl <= maxL(ch) && left-- > 0));
+};
 const cantMax = ch => row(ch).c + (ch.cls === 'druid' && ch.sub === 'land' && ch.level >= 2 ? 1 : 0);
 const prepMax = ch => maxL(ch) ? Math.max(1, cmod(ch) + (ch.cls === 'paladin' ? Math.floor(ch.level / 2) : ch.level)) : 0;
 const ownSp = ch => { const a = new Set(autoS(ch)); return Object.entries(ch.spells).map(([id, v]) => [getS(id), v]).filter(([s, v]) => s && !v.free && !a.has(s.id)); };
