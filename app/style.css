@@ -188,6 +188,10 @@ input[type=range]{width:100%;accent-color:var(--ac);min-height:40px;padding:0;bo
 .hub small{font-size:14.5px;margin-top:3px}
 .mu{padding:10px 14px}
 .say{font:italic 17px/1.5 Georgia,serif;margin:0;border-left:3px solid var(--ac);padding-left:12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:7px}
+.tiles .chip{padding:8px 5px;min-height:50px;line-height:1.2;overflow-wrap:normal}
+.sz{display:block;opacity:.75;font-size:12.5px;font-weight:400}
+.mus{margin-top:10px}
 .re{border:0;background:none;color:var(--ac);font-size:22px;width:44px;min-height:44px;padding:0;vertical-align:middle;margin:-10px 0}
 .sc{background:var(--card);border-radius:10px;margin-bottom:10px;border-left:5px solid var(--ln);padding:12px 8px 14px 14px}
 .sc.k-a{border-left-color:#b5483c}.sc.k-r{border-left-color:#4b86a8}.sc.k-h{border-left-color:#8a5aa8}.sc.k-s{border-left-color:#5f8f52}
