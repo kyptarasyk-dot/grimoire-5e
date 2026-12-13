@@ -2,8 +2,8 @@
 // id | укр | en | круг | школа | класи | час | дистанція | зона | компоненти | тривалість (к = концентрація) | рятунок/атака | мітки | де | шкода;за слот;типи;примітка;повторно | опис | на вищих
 const T = { a: '1 action', b: '1 bonus action', m: '1 minute' };
 const S = { ev: 'evocation', il: 'illusion', ne: 'necromancy', ab: 'abjuration', en: 'enchantment', tr: 'transmutation', co: 'conjuration', di: 'divination' };
-const C = { b: 'bard', c: 'cleric', d: 'druid', p: 'paladin', r: 'ranger', s: 'sorcerer', l: 'warlock', w: 'wizard' };
-const D = { i: 'Instantaneous', r1: '1 round', m1: 'Up to 1 minute', m10: 'Up to 10 minutes', h1: 'Up to 1 hour', H1: '1 hour', H8: '8 hours', H24: '24 hours', r6: 'Up to 6 rounds' };
+const C = { b: 'bard', c: 'cleric', d: 'druid', p: 'paladin', r: 'ranger', s: 'sorcerer', l: 'warlock', w: 'wizard', f: 'artificer' };
+const D = { h6: '6 hours', i: 'Instantaneous', r1: '1 round', m1: 'Up to 1 minute', m10: 'Up to 10 minutes', h1: 'Up to 1 hour', H1: '1 hour', H8: '8 hours', H24: '24 hours', r6: 'Up to 6 rounds' };
 const RAW = `
 arcane-gate|Магічна брама|Arcane Gate|6|co|slw|a|500 feet||VS|m10 к||m|BD||Відкриває два пов'язані портали діаметром 10 футів: один біля тебе (до 10 футів), другий у точці в межах 500 футів. Хто входить в один, виходить з іншого. Портал працює лише з одного боку, бонусною дією його можна розвернути.|
 armor-of-agathys|Обладунок Агатіса|Armor of Agathys|1|ab|l|a|Self||VSM|H1||pd|B|5;+5;cold;Тому, хто влучив у тебе в ближньому бою|Отримуєш 5 тимчасових хітів. Поки вони є, кожен, хто влучив у тебе рукопашною атакою, дістає 5 шкоди холодом.|Тимчасові хіти та шкода зростають на 5 за кожен круг вище 1-го.
@@ -50,12 +50,12 @@ wrathful-smite|Гнівна кара|Wrathful Smite|1|ev|p|b|Self||V|m1 к|wis|d
 `;
 const MAT = { 'armor-of-agathys': 'чашка води', 'chromatic-orb': 'діамант вартістю від 50 зм', 'cloud-of-daggers': 'уламок скла', 'conjure-barrage': 'один боєприпас або метальна зброя', 'conjure-volley': 'один боєприпас або метальна зброя', 'cordon-of-arrows': 'чотири стріли чи болти', 'feign-death': 'дрібка цвинтарної землі', friends: 'трохи гриму', hex: 'скам’яніле око тритона', 'hunger-of-hadar': 'мариноване щупальце восьминога', 'phantasmal-force': 'трохи вовни', 'swift-quiver': 'сагайдак із хоча б одним боєприпасом', telepathy: 'пара переплетених срібних перснів', 'thorn-whip': 'стебло з шипами', 'witch-bolt': 'гілочка дерева, в яке влучила блискавка' };
 
-module.exports = (scale, addDice) => RAW.trim().split('\n').map(l => {
+module.exports = (scale, raw = RAW, src = 'PHB', mats = MAT) => raw.trim().split('\n').map(l => {
   const [id, uk, en, lvl, sch, cls, time, range, area, comp, dur, sv, tags, sit, ...rest] = l.split('|');
   // поле шкоди може бути відсутнє: тоді одразу йде опис
   const hasD = rest.length === 3, d = hasD ? rest[0].split(';') : [], [desc, hi] = hasD ? rest.slice(1) : rest;
   const L = +lvl, f = dur.split(' '), v = sv.split(' ');
-  const s = { id, uk, en, lvl: L, school: S[sch], src: 'PHB', cls: [...cls].map(c => C[c]), time: T[time], range, comp, mat: MAT[id],
+  const s = { id, uk, en, lvl: L, school: S[sch], src, cls: [...cls].map(c => C[c]), time: T[time], range, comp, mat: mats[id],
     dur: D[f[0]], conc: f.includes('к') ? 1 : 0, rit: f.includes('рит') ? 1 : 0, tags, sit, desc, hi: hi || undefined, own: 1 };
   if (area && area !== 'special') { const a = area.split(' '); s.area = [a[0], ...a.slice(1).map(Number)]; }
   for (const x of v) { if (['str', 'dex', 'con', 'int', 'wis', 'cha'].includes(x)) s.save = x; if (x === 'half') s.half = 1; if (x === 'ranged' || x === 'melee') s.atk = x; }

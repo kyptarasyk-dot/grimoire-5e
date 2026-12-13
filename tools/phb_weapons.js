@@ -23,12 +23,13 @@ const armor = ref => Object.entries(ref.armor.g).slice(0, 3).flatMap(([, rows], 
 const ALL = ['*'], SIMPLE = ['simple'];
 // Чим володіє клас: зброя (* — уся, simple — проста) та обладунки (l легкі, m середні, h важкі, s щити)
 const PROF = {
+  artificer: [SIMPLE, 'lms'],
   barbarian: [ALL, 'lms'], fighter: [ALL, 'lmhs'], paladin: [ALL, 'lmhs'], ranger: [ALL, 'lms'], cleric: [SIMPLE, 'lms'], warlock: [SIMPLE, 'l'],
   bard: [['simple', 'hand-crossbow', 'longsword', 'rapier', 'shortsword'], 'l'], rogue: [['simple', 'hand-crossbow', 'longsword', 'rapier', 'shortsword'], 'l'],
   monk: [['simple', 'shortsword'], ''], druid: [['club', 'dagger', 'dart', 'javelin', 'mace', 'quarterstaff', 'scimitar', 'sickle', 'sling', 'spear'], 'lms'],
   sorcerer: [['dagger', 'dart', 'sling', 'quarterstaff', 'light-crossbow'], ''], wizard: [['dagger', 'dart', 'sling', 'quarterstaff', 'light-crossbow'], '']
 };
-const SPROF = { valor: [ALL, 'ms', 3], tempest: [ALL, 'h', 1], war: [ALL, 'h', 1], life: [[], 'h', 1], nature: [[], 'h', 1] };
+const SPROF = { armorer: [[], 'h', 3], battlesmith: [ALL, '', 3], orderdomain: [[], 'h', 1], twilight: [ALL, 'h', 1], death: [ALL, '', 1], bladesinging: [['longsword', 'rapier', 'scimitar', 'shortsword'], 'l', 2], valor: [ALL, 'ms', 3], tempest: [ALL, 'h', 1], war: [ALL, 'h', 1], life: [[], 'h', 1], nature: [[], 'h', 1] };
 const DW = ['battleaxe', 'handaxe', 'light-hammer', 'warhammer'], EL = ['longsword', 'shortsword', 'shortbow', 'longbow'];
 const RPROF = { 'hill-dwarf': [DW, ''], 'mountain-dwarf': [DW, 'lm'], 'high-elf': [EL, ''], 'wood-elf': [EL, ''], drow: [['rapier', 'shortsword', 'hand-crossbow'], ''] };
 module.exports = { weapons, armor, PROF, SPROF, RPROF };

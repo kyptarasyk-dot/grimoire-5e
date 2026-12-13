@@ -2,12 +2,12 @@
 /* Словники, збереження даних, фільтри спелів і правила персонажа. Екрани — в ui.js */
 
 /* ---------- Словники ---------- */
-const CLS = { barbarian: 'Варвар', bard: 'Бард', cleric: 'Клірик', druid: 'Друїд', fighter: 'Воїн', monk: 'Монах', paladin: 'Паладин', ranger: 'Слідопит', rogue: 'Розбійник', sorcerer: 'Чародій', warlock: 'Чорнокнижник', wizard: 'Маг' };
+const CLS = { barbarian: 'Варвар', bard: 'Бард', cleric: 'Клірик', druid: 'Друїд', fighter: 'Воїн', monk: 'Монах', paladin: 'Паладин', ranger: 'Слідопит', rogue: 'Розбійник', sorcerer: 'Чародій', warlock: 'Чорнокнижник', wizard: 'Маг', artificer: 'Винахідник' };
 const SUB = Object.fromEntries(Object.entries(SRD.sub).map(([k, v]) => [k, v.uk]));
 const SUBLVL = { cleric: 1, sorcerer: 1, warlock: 1, druid: 2, wizard: 2 }; // решта обирає підклас на 3 рівні
 const LAND = { arctic: 'Арктика', coast: 'Узбережжя', desert: 'Пустеля', forest: 'Ліс', grassland: 'Рівнина', mountain: 'Гори', swamp: 'Болото', underdark: "Підзем'я" };
 const SCHOOL = { evocation: 'Втілення', illusion: 'Ілюзія', necromancy: 'Некромантія', abjuration: 'Огородження', enchantment: 'Очарування', transmutation: 'Перетворення', conjuration: 'Призов', divination: 'Віщування' };
-const SRC = { PHB: 'PHB', XGTE: 'XGTE', TOEE: 'TOEE', TCE: 'TCE', SCAG: 'SCAG', SC: 'SC' };
+const SRC = { PHB: 'PHB', DMG: 'DMG', TCE: 'TCE', XGTE: 'XGTE', TOEE: 'TOEE', SCAG: 'SCAG', SC: 'SC' };
 const TAG = { d: 'Шкода', c: 'Контроль', b: 'Підсилення', p: 'Захист', h: 'Лікування', s: 'Призов', t: 'Спілкування', r: 'Розвідка', m: 'Пересування', u: 'Побут і творення' };
 const SIT = { B: 'Бій', O: 'Поза боєм', S: 'Соціалка', H: 'Скритність' };
 const DT = { acid: 'Кислота', bludgeoning: 'Дробильна', cold: 'Холод', fire: 'Вогонь', force: 'Силове поле', lightning: 'Блискавка', necrotic: 'Некротична', piercing: 'Колюча', poison: 'Отрута', psychic: 'Психічна', radiant: 'Променева', slashing: 'Рубляча', thunder: 'Грім', weapon: 'Як у зброї' };
@@ -23,7 +23,7 @@ const KEY = 'grimoire5e.v1';
 const int = (v, lo, hi, d) => { v = parseInt(v, 10); return isNaN(v) ? d : Math.min(hi, Math.max(lo, v)); };
 const fixSit = s => [...new Set(s.replace(/[DWR]/g, 'O'))].filter(c => SIT[c]).join(''); // старі мітки «підземелля, подорож, привал»
 const blankF = () => ({ q: '', cls: '', sub: '', lvl: [], src: [], school: [], tags: [], sit: [], dt: [], time: [], misc: [], save: [], sort: 'name', slot: 0, all: false });
-const blankDb = () => ({ chars: [], folders: [], custom: [], wcustom: [], ov: {}, loot: typeof fixLoot === 'function' ? fixLoot() : null, dark: matchMedia('(prefers-color-scheme:dark)').matches, f: blankF() });
+const blankDb = () => ({ chars: [], folders: [], custom: [], wcustom: [], ov: {}, loot: typeof fixLoot === 'function' ? fixLoot() : null, dark: matchMedia('(prefers-color-scheme:dark)').matches, xl: false, f: blankF() });
 
 /* Приводить збережені чи імпортовані дані до правильної форми */
 function clean(x) {
@@ -36,7 +36,7 @@ function clean(x) {
   if (x.f) for (const k in f) if (typeof x.f[k] === typeof f[k] && Array.isArray(x.f[k]) === Array.isArray(f[k])) f[k] = x.f[k];
   f.sort = pick(f.sort, SORT, 'name'); f.sit = [...fixSit(f.sit.join(''))];
   return {
-    dark: typeof x.dark === 'boolean' ? x.dark : b.dark, f,
+    dark: typeof x.dark === 'boolean' ? x.dark : b.dark, xl: !!x.xl, f,
     loot: typeof fixLoot === 'function' ? fixLoot(x.loot) : x.loot, // loot.js вантажиться пізніше й перевірить сам
     chars: arr(x.chars).filter(c => c && c.id).map(c => ({
       id: str(c.id), name: str(c.name) || 'Без імені', cls: pick(c.cls, CLS, 'wizard'), sub: str(c.sub), subName: str(c.subName),
@@ -147,7 +147,7 @@ function filterS(f, ch) {
   const extra = new Set(f.sub ? subSpells(f.sub) : []), mod = ch ? cmod(ch) : 0, clv = ch?.level;
   const misc = { conc: s => s.conc, noconc: s => !s.conc, rit: s => s.rit, nomat: s => !s.comp.includes('M'), nov: s => !s.comp.includes('V'), aoe: s => s.area, rep: s => s.dmg?.rep, atk: s => s.atk, mine: s => s.mine };
   const L = all().filter(s => (!q || (s.uk + ' ' + s.en + ' ' + (s.ru || '')).toLowerCase().includes(q))
-    && (ch ? f.all || avail(ch, s) : !f.cls || s.cls.includes(f.cls) || extra.has(s.id))
+    && (ch ? f.all || avail(ch, s) : !f.cls || s.cls.includes(f.cls) || db.xl && s.xl?.includes(f.cls) || extra.has(s.id))
     && has(f.lvl, s.lvl) && has(f.src, s.src) && has(f.school, s.school) && any(f.tags, tagsOf(s)) && any(f.sit, sitOf(s))
     && (!f.dt.length || f.dt.some(t => s.dmg?.types.includes(t))) && has(f.time, timeK(s.time)) && has(f.save, s.save)
     && f.misc.every(m => misc[m]?.(s)) && (!f.slot || s.lvl <= f.slot));
@@ -157,7 +157,11 @@ function filterS(f, ch) {
 }
 
 /* ---------- Персонаж ---------- */
-const PREP = ['cleric', 'druid', 'paladin', 'wizard'];
+const PREP = ['cleric', 'druid', 'paladin', 'wizard', 'artificer'];
+const HALF = ['paladin', 'artificer']; // готують половину рівня
+/* Плашка джерела: усе, що не з Книги гравця, синє */
+const BOOK = { TCE: 'Казан Таші', DMG: 'Настанови Майстра', XGTE: 'Путівник Занатара', MM: 'Бестіарій', SCAG: 'SCAG' };
+const bk = s => s && s !== 'PHB' && BOOK[s] ? ` <span class="bk" title="${BOOK[s]}">${s}</span>` : '';
 const STD = [15, 14, 13, 12, 10, 8], COST = { 8: 0, 9: 1, 10: 2, 11: 3, 12: 4, 13: 5, 14: 7, 15: 9 };
 const getC = id => db.chars.find(c => c.id === id);
 const amod = v => Math.floor((v - 10) / 2);
@@ -198,7 +202,7 @@ const subOk = ch => SRD.sub[ch.sub]?.cls === ch.cls;
 const subS = ch => ch.cls === 'warlock' || !subOk(ch) ? [] : subSpells(ch.sub, ch.land, ch.level);
 const raceS = ch => (raceOf(ch)?.spells || []).filter(p => p[1] <= ch.level).map(p => p[0]);
 const autoS = ch => [...new Set([...subS(ch), ...raceS(ch)])];
-const onList = (ch, s) => s.cls.includes(listCls(ch)) || subOk(ch) && subSpells(ch.sub, ch.land, ch.level).includes(s.id);
+const onList = (ch, s) => s.cls.includes(listCls(ch)) || db.xl && s.xl?.includes(listCls(ch)) || subOk(ch) && subSpells(ch.sub, ch.land, ch.level).includes(s.id);
 const avail = (ch, s) => onList(ch, s) && (s.lvl ? s.lvl <= maxL(ch) : (row(ch)?.c || 0) > 0);
 /* Спели з порушенням: чужі для класу або зависокого круга. Барду «Таємниці магії» дозволяють 2, 4, 6 чужих спелів з 10, 14, 18 рівня */
 const badSp = ch => {
@@ -207,7 +211,7 @@ const badSp = ch => {
   return ownSp(ch).map(x => x[0]).filter(s => !avail(ch, s) && !(s.lvl <= maxL(ch) && left-- > 0));
 };
 const cantMax = ch => row(ch).c + (ch.cls === 'druid' && ch.sub === 'land' && ch.level >= 2 ? 1 : 0);
-const prepMax = ch => maxL(ch) ? Math.max(1, cmod(ch) + (ch.cls === 'paladin' ? Math.floor(ch.level / 2) : ch.level)) : 0;
+const prepMax = ch => maxL(ch) ? Math.max(1, cmod(ch) + (HALF.includes(ch.cls) ? Math.floor(ch.level / 2) : ch.level)) : 0;
 const ownSp = ch => { const a = new Set(autoS(ch)); return Object.entries(ch.spells).map(([id, v]) => [getS(id), v]).filter(([s, v]) => s && !v.free && !a.has(s.id)); };
 function limits(ch) {
   const r = row(ch);

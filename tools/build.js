@@ -101,7 +101,11 @@ const out = spells.map(x => {
     dmg: d || undefined, heal: Object.keys(h).length ? h : undefined, tags: uk[x.index].p, sit: sitOf(uk[x.index].s),
     desc: x.desc.join('\n\n'), hi: (x.higher_level || []).join('\n\n') || undefined };
 });
-out.push(...require('./phb_spells.js')(scale));
+const TCE = require('./tce.js');
+out.push(...require('./phb_spells.js')(scale), ...require('./phb_spells.js')(scale, TCE.RAW, 'TCE', TCE.MATS));
+Object.assign(ru, TCE.RU);
+for (const s of out) { s.desc = s.desc.replace(/¶/g, '\n'); if (TCE.ART.includes(s.id) && !s.cls.includes('artificer')) s.cls.push('artificer'); const x = Object.keys(TCE.XL).filter(c => TCE.XL[c].split(' ').includes(s.id) && !s.cls.includes(c)); if (x.length) s.xl = x; }
+for (const i of [...TCE.ART, ...Object.values(TCE.XL).join(' ').split(' ')]) if (!out.some(s => s.id === i)) throw Error('tce: немає ' + i);
 for (const s of out) { s.ru = ru[s.id]; if (!s.ru) throw Error('немає рос. назви ' + s.id); }
 const ids = new Set(out.map(s => s.id));
 // Українські описи й компоненти. Англійський оригінал іде окремим файлом, який відкривається за кнопкою.
@@ -123,7 +127,8 @@ for (const s of out) {
 if (Object.keys(tr).length) throw Error('зайві описи: ' + Object.keys(tr));
 fs.writeFileSync(path.join(__dirname, '..', 'app', 'desc_en.js'), '// Згенеровано tools/build.js. SRD 5.1, CC-BY 4.0.\nconst EN=' + JSON.stringify(en) + ';\n');
 // Магічні предмети: назви й описи в items_uk/*.txt, англійські назви зі SRD
-const items = [], miEn = Object.fromEntries(rd('MagicItems').filter(x => !x.variant).map(x => [x.index, x.name])), ALLK = 'ba br cl dr fi mo pa ra ro so wa wi'.split(' ');
+const items = [], miEn = Object.fromEntries(rd('MagicItems').filter(x => !x.variant).map(x => [x.index, x.name])), ALLK = 'ba br cl dr fi mo pa ra ro so wa wi ar'.split(' ');
+const lines = f => fs.readFileSync(path.join(__dirname, f), 'utf8').trim().split(/\r?\n/).filter(l => l && l[0] !== '#');
 for (const f of fs.readdirSync(path.join(__dirname, 'items_uk'))) for (const l of fs.readFileSync(path.join(__dirname, 'items_uk', f), 'utf8').trim().split(/\r?\n/)) {
   if (l[0] === '#') continue;
   const [id, name, type, rar, att, who, d, v] = l.split('|'); if (!miEn[id] || !d) throw Error('предмет: ' + l.slice(0, 60));
@@ -132,6 +137,12 @@ for (const f of fs.readdirSync(path.join(__dirname, 'items_uk'))) for (const l o
     vars: v ? v.split(';').map(x => x.split('=')) : [], sp: [...new Set([...d.matchAll(/\{([\w-]+)\}/g)].map(m => m[1]))] });
   delete miEn[id];
 }
+for (const l of lines('items_new.txt')) {
+  const [id, name, en, src, type, rar, att, who, d, v, use, fun] = l.split('|'); if (!d || items.some(x => x.id === id)) throw Error('новий предмет: ' + l.slice(0, 60));
+  const [open, secret] = d.split('¶!');
+  items.push({ id, uk: name, en, src, type, rar: rar.split(' '), need: att === '0' ? 0 : 1, att: att.split(' ').filter(x => ALLK.includes(x)), who: who.split(' '), d: link(open), secret: secret && link(secret), vars: v ? v.split(';').map(x => x.split('=')) : [], sp: [...new Set([...d.matchAll(/\{([\w-]+)\}/g)].map(m => m[1]))], use: use || undefined, fun: fun || undefined });
+}
+for (const l of lines('items_plus.txt')) { const [id, use, fun] = l.split('|'), it = items.find(x => x.id === id); if (!it) throw Error('пояснення без предмета ' + id); it.use = use; it.fun = fun || undefined; }
 if (Object.keys(miEn).length) throw Error('немає предметів: ' + Object.keys(miEn));
 const cls = {};
 for (const c of classes) {
@@ -145,6 +156,13 @@ for (const c of classes) {
     lv: caster ? rows.map(r => { const s = r.spellcasting || {}; return { c: s.cantrips_known || 0, k: s.spells_known || 0,
       s: [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => s['spell_slots_level_' + n] || 0) }; }) : undefined };
 }
+const mod = PM.BEST && levels.filter(l => l.class.index === 'paladin' && !l.subclass).sort((a, b) => a.level - b.level);
+cls.artificer = { ...TCE.ARTCLS, f: TCE.CF.artificer, lv: mod.map((r, i) => ({ c: i >= 13 ? 4 : i >= 9 ? 3 : 2, k: 0, s: i ? [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => r.spellcasting?.['spell_slots_level_' + n] || 0) : [2, 0, 0, 0, 0, 0, 0, 0, 0] })) };
+for (const c in TCE.OPTF) cls[c].of = TCE.OPTF[c];
+Object.assign(PC.SF, TCE.SF); Object.assign(PC.SS, TCE.SS);
+for (const k in TCE.MORE) PM.OPTS[k].l.push(...TCE.MORE[k].map(t => { const [n, d, l] = t.split('|'); return [n, d, l ? +l : undefined, 'TCE']; }));
+PM.OPTS.infu = { uk: 'Вливання', who: [['artificer', '', { 2: 4, 6: 6, 10: 8, 14: 10, 18: 12 }]], l: TCE.INFU.map(x => [x[0], x[1], x[2], 'TCE']) };
+PM.FEATS.push(...TCE.FEATS);
 const sub = {};
 for (const k in PC.SF) sub[k] = { ...PC.SF[k], spells: PC.SS[k] || [] };
 for (const s of subs) {
