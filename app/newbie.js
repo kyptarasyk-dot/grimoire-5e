@@ -183,11 +183,17 @@ const TOPIC = {
 const diffH = n => `<span class="tag big d${n}">Складність: ${DIFF[n].toLowerCase()}</span>`;
 const classCard = k => { const n = NC[k]; return `<details class="ab2 nc"><summary><span><b>${CLS[k]}</b><em>${n.who}</em><small>${n.role} · ${DIFF[n.diff].toLowerCase()}</small></span></summary>${classInfo(k)}<p><button class="btn" data-a="go" data-v="#/new/hero/${k}">Створити такого героя</button> <button class="btn" data-a="go" data-v="#/ref/class/${k}">Усі вміння</button></p></details>`; };
 const classInfo = k => `<p>${NC[k].play}</p><p><b>Добре:</b> ${NC[k].plus.toLowerCase()}.<br><b>Зваж:</b> ${NC[k].minus.toLowerCase()}.</p>`;
+/* Коротко про зібраного героя: числа, спорядження, спели */
+function heroSum(c) {
+  const A = armorOf(c), top = ABS.filter(a => abF(c, a) >= 14).sort((a, b) => abF(c, b) - abF(c, a)), sp = [...new Set([...Object.keys(c.spells), ...autoS(c)])].map(getS).filter(Boolean);
+  return sec('Що він має', `<div class="stat"><div>Хіти<b>${hp(c)}</b></div><div>КБ<b>${acOf(c).n}</b></div><div>Швидкість<b>${speedOf(c)} фт</b>${toM(speedOf(c))} м</div></div><dl><dt>Сильні сторони</dt><dd>${top.map(a => AB[a]).join(', ')}</dd><dt>Навички</dt><dd>${skillsOf(c).map(s => SKILL[s][0]).join(', ')}</dd><dt>Зброя</dt><dd>${c.weps.map(w => getW(w.id).uk).join(', ')}</dd><dt>Захист</dt><dd>${A ? A.uk : 'без обладунку'}${c.shield ? ', щит' : ''}</dd><dt>Передісторія</dt><dd>${SRD.bgs[c.bg].uk}</dd><dt>Підклас</dt><dd>${subT(c)}</dd></dl>`)
+      + (sp.length ? sec(c.level > 1 ? `Спели: ${sp.length}` : 'Стартові спели', sp.sort((a, b) => a.lvl - b.lvl).map(s => `<p class="ft"><b>${s.uk}</b> <small>${s.lvl ? s.lvl + ' круг' : 'замовляння'}</small></p>`).join('')) : '');
+}
 const NEWV = {
   home() {
     head('Новачкам');
     const some = qa.some(x => x != null), full = qa.length >= QZ.length;
-    $('#main').innerHTML = `<section class="hello"><h2>Перша гра?</h2><p>Дай відповідь на ${QZ.length} простих питань, і програма запропонує трьох героїв на вибір. Знати правила не треба.</p><button class="btn p w" data-a="qstart">${some ? 'Пройти заново' : 'Підібрати героя'}</button>${some ? `<button class="btn w" data-a="go" data-v="#/new/${full ? 'result' : 'quiz/' + qa.length}">${full ? 'Мій результат' : 'Продовжити опитник'}</button>` : ''}</section>`
+    $('#main').innerHTML = `<section class="hello"><h2>Перша гра?</h2><p>Дай відповідь на ${QZ.length} простих питань, і програма запропонує трьох героїв на вибір. Знати правила не треба.</p><button class="btn p w" data-a="qstart">${some ? 'Пройти заново' : 'Підібрати героя'}</button>${some ? `<button class="btn w" data-a="go" data-v="#/new/${full ? 'result' : 'quiz/' + qa.length}">${full ? 'Мій результат' : 'Продовжити опитник'}</button>` : ''}</section><a class="pickrow" style="margin-bottom:14px" href="#/heroes"><b>Готові герої</b><small>Не хочеш опитника? Обери когось із ${HERO.length} готових</small></a>`
       + `<h2>Пояснення простими словами</h2>${Object.entries(TOPIC).map(([k, t]) => `<a class="pickrow" href="#/new/topic/${k}"><b>${t[0]}</b><small>${t[1]}</small></a>`).join('')}`
       + `<h2 style="margin-top:18px">Класи коротко</h2><p class="mut">Від простіших до складніших.</p>${Object.keys(NC).sort((a, b) => NC[a].diff - NC[b].diff).map(classCard).join('')}`;
   },
@@ -209,11 +215,10 @@ const NEWV = {
   hero(k, sub) {
     if (!Object.hasOwn(NC, k)) return go('#/new');
     if (SRD.sub[sub]?.cls !== k) sub = quizTop().find(t => t.k === k).sub;
-    const c = hero(k, sub), A = armorOf(c), top = ABS.filter(a => abF(c, a) >= 14).sort((a, b) => abF(c, b) - abF(c, a)), sp = Object.keys(c.spells).map(getS);
+    const c = hero(k, sub);
     head('Твій герой', 1);
     $('#main').innerHTML = `<section><h2>${CLS[k]}, ${raceOf(c).uk.toLowerCase()}</h2><label class="f">Як його звати?<input id="hn" maxlength="60" placeholder="Ім'я героя" autocomplete="off"></label><button class="btn p w" data-a="mkHero" data-v="${k}:${sub}">Створити героя</button><p class="mut" style="margin-bottom:0">Усе вже підібрано для 1 рівня. Потім можна змінити будь-що.</p></section>`
-      + sec('Що він має', `<div class="stat"><div>Хіти<b>${hp(c)}</b></div><div>КБ<b>${acOf(c).n}</b></div><div>Швидкість<b>${speedOf(c)} фт</b>${toM(speedOf(c))} м</div></div><dl><dt>Сильні сторони</dt><dd>${top.map(a => AB[a]).join(', ')}</dd><dt>Навички</dt><dd>${skillsOf(c).map(s => SKILL[s][0]).join(', ')}</dd><dt>Зброя</dt><dd>${c.weps.map(w => getW(w.id).uk).join(', ')}</dd><dt>Захист</dt><dd>${A ? A.uk : 'без обладунку'}${c.shield ? ', щит' : ''}</dd><dt>Передісторія</dt><dd>${SRD.bgs[c.bg].uk}</dd><dt>Підклас</dt><dd>${subT(c)}</dd></dl>`)
-      + (sp.length ? sec('Стартові спели', sp.sort((a, b) => a.lvl - b.lvl).map(s => `<p class="ft"><b>${s.uk}</b> <small>${s.lvl ? s.lvl + ' круг' : 'замовляння'}</small></p>`).join('')) : '')
+      + heroSum(c)
       + sec('Як грати', `<p style="margin:0">${NC[k].play}</p>`);
   },
   topic(k) {

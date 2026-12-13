@@ -190,7 +190,7 @@ const CT = {
 /* ---------- Екрани ---------- */
 const V = {
   new: (...a) => newV(...a),
-  ...LOOTV,
+  ...LOOTV, ...HEROV,
   spells() {
     head('Спели', 0, '<button data-a="go" data-v="#/edit/new" aria-label="Додати свій спел">+</button>');
     $('#main').innerHTML = toolbar(db.f, 'main');
@@ -242,8 +242,8 @@ const V = {
 
   chars() {
     head('Персонажі', 0, '<button data-a="go" data-v="#/charedit/new" aria-label="Новий персонаж">+</button>');
-    $('#main').innerHTML = db.chars.map(c => `<div class="card"><a href="#/char/${E(c.id)}"><b>${E(c.name)}</b><br><small>${CLS[c.cls]}, рівень ${c.level}${subT(c) ? ' · ' + E(subT(c)) : ''}</small></a></div>`).join('')
-      || '<div class="empty">Створи персонажа, і програма порахує, скільки спелів він може мати та які йому доступні.<br><a class="btn p" href="#/charedit/new">Новий персонаж</a><br><a class="btn" href="#/new">Я новачок, допоможи обрати</a></div>';
+    $('#main').innerHTML = `<a class="pickrow" style="margin:0 0 12px" href="#/heroes"><b>Готові герої</b><small>${HERO.length} героїв на будь-який рівень і готові групи</small></a>` + (db.chars.map(c => `<div class="card"><a href="#/char/${E(c.id)}"><b>${E(c.name)}</b><br><small>${CLS[c.cls]}, рівень ${c.level}${subT(c) ? ' · ' + E(subT(c)) : ''}</small></a></div>`).join('')
+      || '<div class="empty">Створи персонажа, і програма порахує, скільки спелів він може мати та які йому доступні.<br><a class="btn p" href="#/charedit/new">Новий персонаж</a><br><a class="btn" href="#/new">Я новачок, допоможи обрати</a></div>');
   },
 
   char(id) {
@@ -391,10 +391,10 @@ const V = {
   }
 };
 const NAV = [['spells', 'Спели', 'M3 5c4-1 7 0 9 2 2-2 5-3 9-2v14c-4-1-7 0-9 2-2-2-5-3-9-2zM12 7v14'], ['weapons', 'Речі', 'M20 4h-4L7 13l4 4 9-9zM5 12l7 7M8 16l-4 4'], ['chars', 'Персонажі', 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-5 4-7 8-7s8 2 8 7'], ['new', 'Новачкам', 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.5 8.5l-2 5-5 2 2-5z'], ['more', 'Ще', 'M4 7h16M4 12h16M4 17h16']];
-const PARENT = { filter: 'spells', spell: 'spells', edit: 'spells', char: 'chars', charedit: 'chars', pick: 'chars', folder: 'folders', folders: 'more', ref: 'more', weapon: 'weapons', wedit: 'weapons', items: 'weapons', item: 'weapons', loot: 'weapons' };
+const PARENT = { filter: 'spells', spell: 'spells', edit: 'spells', char: 'chars', charedit: 'chars', pick: 'chars', folder: 'folders', folders: 'more', ref: 'more', weapon: 'weapons', wedit: 'weapons', items: 'weapons', item: 'weapons', loot: 'weapons', heroes: 'chars' };
 
 /* ---------- Маршрути ---------- */
-const scrolls = {}, KEEP = ['spells', 'chars', 'char', 'pick', 'folder', 'folders', 'ref', 'weapons', 'new', 'items', 'loot'];
+const scrolls = {}, KEEP = ['spells', 'chars', 'char', 'pick', 'folder', 'folders', 'ref', 'weapons', 'new', 'items', 'loot', 'heroes'];
 let cur = location.hash, depth = 0;
 const parts = () => { try { return location.hash.replace(/^#\//, '').split('/').map(decodeURIComponent); } catch (e) { return ['spells']; } };
 function render(keep) {
@@ -418,7 +418,7 @@ const done = () => { save(); render(1); };
 function setTag(k, v) { const s = getS(parts()[1]), o = { tags: tagsOf(s), sit: sitOf(s) }; o[k] = togS(o[k], v); db.ov[s.id] = o; done(); }
 function togSpell(c, id) { if (c.spells[id]) delete c.spells[id]; else c.spells[id] = { prep: false, free: false }; }
 const ACT = {
-  ...NEWA, ...LOOTA, back, go,
+  ...NEWA, ...LOOTA, ...HEROA, back, go,
   theme() { db.dark = !db.dark; done(); },
   reset(c) { const f = ctxF(c); Object.assign(f, blankF(), { sort: f.sort }); done(); },
   tagedit() { tagEdit = !tagEdit; render(1); },
@@ -582,6 +582,7 @@ document.addEventListener('change', e => {
   const t = e.target, d = t.dataset;
   if (t.id === 'imp') return importFile(t);
   if (d.i === 'free') { getC(parts()[2]).spells[parts()[1]].free = t.checked; save(); }
+  if (d.i === 'hlv') { hlv = +t.value; render(1); }
   if (d.i === 'isort') { itf.sort = t.value; drawIt(); }
   if (d.i === 'lcurse') { db.loot.cfg.curse = t.checked; save(); }
   if (d.i === 'wsort') { wf.sort = t.value; drawW(getC(parts()[1])); }

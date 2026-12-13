@@ -1,6 +1,6 @@
 // Дозволяє застосунку працювати без інтернету.
-const C = 'grimoire-6';
-const F = ['./', 'index.html', 'style.css', 'data.js', 'desc_en.js', 'rules.js', 'combat.js', 'newbie.js', 'loot.js', 'ui.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const C = 'grimoire-7';
+const F = ['./', 'index.html', 'style.css', 'data.js', 'desc_en.js', 'rules.js', 'combat.js', 'newbie.js', 'loot.js', 'heroes.js', 'ui.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(F.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys()
   .then(k => Promise.all(k.filter(x => x.startsWith('grimoire-') && x !== C).map(x => caches.delete(x))))
