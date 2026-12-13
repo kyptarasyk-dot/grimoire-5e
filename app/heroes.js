@@ -268,7 +268,7 @@ const HEROV = {
     if (id === 'band') {
       const B = BAND[sub]; if (!B) return go('#/heroes');
       head(B[0], 1);
-      $('#main').innerHTML = `<p>${B[1]}.</p>${lvSel()}<div style="margin:10px 0">${B[2].split(';').map(n => heroCard(hBy(n))).join('')}</div><button class="btn p w" data-a="hband" data-v="${sub}">Взяти всіх собі</button><p class="mut">Герої з'являться в «Персонажах». Кожного можна змінити.</p>`;
+      $('#main').innerHTML = `<p>${B[1]}.</p>${lvSel()}<div style="margin:10px 0">${B[2].split(';').map(n => heroCard(hBy(n))).join('')}</div><button class="btn p w" data-a="hband" data-v="${sub}">Взяти всіх собі</button><p class="mut">Герої з'являться в «Героях». Кожного можна змінити.</p>`;
       return;
     }
     const H = id !== undefined && HERO[id];

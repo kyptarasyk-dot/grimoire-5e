@@ -181,3 +181,9 @@ console.log(Object.keys(sub).length, 'підкласів,', Object.keys(PM.RACES
 console.log(out.length, 'спелів,', out.filter(s => s.dmg).length, 'з дамагом');
 for (const c in cls) if (cls[c].lv) console.log(c, cls[c].ability, 'L5', JSON.stringify(cls[c].lv[4]), 'L20', JSON.stringify(cls[c].lv[19]));
 for (const i of ['scorching-ray', 'ice-storm', 'flame-strike', 'eldritch-blast', 'disintegrate']) console.log(i, JSON.stringify(out.find(s => s.id === i).dmg));
+
+/* Монстри: окремий файл, щоб основні дані не розросталися */
+const MON = require('./monsters.js')(new Set(out.map(s => s.id)));
+MON.warn.forEach(w => console.log('монстри:', w));
+fs.writeFileSync(path.join(__dirname, '..', 'app', 'mon_data.js'), '// Згенеровано tools/build.js. Частина чисел із SRD 5.1, CC-BY 4.0. Описи власні.\nconst MON=[\n' + MON.map(m => JSON.stringify(m).replace(/темнозір/g, 'темний зір')).join(',\n') + '\n];\n');
+console.log('монстрів:', MON.length);
