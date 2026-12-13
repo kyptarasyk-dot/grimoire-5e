@@ -23,7 +23,7 @@ const KEY = 'grimoire5e.v1';
 const int = (v, lo, hi, d) => { v = parseInt(v, 10); return isNaN(v) ? d : Math.min(hi, Math.max(lo, v)); };
 const fixSit = s => [...new Set(s.replace(/[DWR]/g, 'O'))].filter(c => SIT[c]).join(''); // старі мітки «підземелля, подорож, привал»
 const blankF = () => ({ q: '', cls: '', sub: '', lvl: [], src: [], school: [], tags: [], sit: [], dt: [], time: [], misc: [], save: [], sort: 'name', slot: 0, all: false });
-const blankDb = () => ({ chars: [], folders: [], custom: [], wcustom: [], ov: {}, loot: typeof fixLoot === 'function' ? fixLoot() : null, adv: typeof fixAdv === 'function' ? fixAdv() : null, dark: matchMedia('(prefers-color-scheme:dark)').matches, xl: false, f: blankF() });
+const blankDb = () => ({ chars: [], folders: [], custom: [], wcustom: [], ov: {}, loot: typeof fixLoot === 'function' ? fixLoot() : null, adv: typeof fixAdv === 'function' ? fixAdv() : null, snd: typeof fixSnd === 'function' ? fixSnd() : null, dark: matchMedia('(prefers-color-scheme:dark)').matches, xl: false, f: blankF() });
 
 /* Приводить збережені чи імпортовані дані до правильної форми */
 function clean(x) {
@@ -38,7 +38,7 @@ function clean(x) {
   return {
     dark: typeof x.dark === 'boolean' ? x.dark : b.dark, xl: !!x.xl, f,
     loot: typeof fixLoot === 'function' ? fixLoot(x.loot) : x.loot, // loot.js вантажиться пізніше й перевірить сам
-    adv: typeof fixAdv === 'function' ? fixAdv(x.adv) : x.adv,
+    adv: typeof fixAdv === 'function' ? fixAdv(x.adv) : x.adv, snd: typeof fixSnd === 'function' ? fixSnd(x.snd) : x.snd,
     chars: arr(x.chars).filter(c => c && c.id).map(c => ({
       id: str(c.id), name: str(c.name) || 'Без імені', cls: pick(c.cls, CLS, 'wizard'), sub: str(c.sub), subName: str(c.subName),
       land: pick(c.land, LAND, 'forest'), level: int(c.level, 1, 20, 1),
