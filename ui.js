@@ -190,6 +190,7 @@ const CT = {
 /* ---------- Екрани ---------- */
 const V = {
   new: (...a) => newV(...a),
+  ...LOOTV,
   spells() {
     head('Спели', 0, '<button data-a="go" data-v="#/edit/new" aria-label="Додати свій спел">+</button>');
     $('#main').innerHTML = toolbar(db.f, 'main');
@@ -319,7 +320,7 @@ const V = {
     const c = getC(cid);
     if (cid && !c) return go('#/chars');
     head(c ? 'Зброя: ' + c.name : 'Зброя', !!c, '<button data-a="go" data-v="#/wedit/new" aria-label="Додати свою зброю">+</button>');
-    $('#main').innerHTML = `<div class="row"><input class="g" type="search" data-i="wq" value="${E(wf.q)}" placeholder="Назва зброї" aria-label="Пошук зброї"></div><div style="margin:8px 0">${chips({ simple: 'Проста', mart: 'Військова', melee: 'Ближня', rng: 'Дальня' }, wf.k, 'wk')}</div><details ${wf.p.length ? 'open' : ''}><summary>Властивості${wf.p.length ? ': ' + wf.p.length : ''}</summary>${chips(only(PROP, k => k !== 'spec'), wf.p, 'wp')}</details><label class="srt" style="margin:4px 0 10px"><span>Спершу</span><select data-i="wsort">${opts({ grp: 'за групами', dmg: 'найбільша шкода', name: 'за назвою' }, wf.sort)}</select></label><div id="list"></div>`;
+    $('#main').innerHTML = (c ? '' : TABS('weapons')) + `<div class="row"><input class="g" type="search" data-i="wq" value="${E(wf.q)}" placeholder="Назва зброї" aria-label="Пошук зброї"></div><div style="margin:8px 0">${chips({ simple: 'Проста', mart: 'Військова', melee: 'Ближня', rng: 'Дальня' }, wf.k, 'wk')}</div><details ${wf.p.length ? 'open' : ''}><summary>Властивості${wf.p.length ? ': ' + wf.p.length : ''}</summary>${chips(only(PROP, k => k !== 'spec'), wf.p, 'wp')}</details><label class="srt" style="margin:4px 0 10px"><span>Спершу</span><select data-i="wsort">${opts({ grp: 'за групами', dmg: 'найбільша шкода', name: 'за назвою' }, wf.sort)}</select></label><div id="list"></div>`;
     drawW(c);
   },
   weapon(id, cid) {
@@ -389,11 +390,11 @@ const V = {
       + sec('Про дані', '<p class="mut" style="margin:0">This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.<br><br>Дані взято з проєкту 5e-bits/5e-database і змінено: додано українські назви, мітки й метри, виправлено частину зон, шкоди та списків класів. Решта механіки переказана коротко власними словами. Неофіційний застосунок, не пов’язаний з Wizards of the Coast.</p>');
   }
 };
-const NAV = [['spells', 'Спели', 'M3 5c4-1 7 0 9 2 2-2 5-3 9-2v14c-4-1-7 0-9 2-2-2-5-3-9-2zM12 7v14'], ['weapons', 'Зброя', 'M20 4h-4L7 13l4 4 9-9zM5 12l7 7M8 16l-4 4'], ['chars', 'Персонажі', 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-5 4-7 8-7s8 2 8 7'], ['new', 'Новачкам', 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.5 8.5l-2 5-5 2 2-5z'], ['more', 'Ще', 'M4 7h16M4 12h16M4 17h16']];
-const PARENT = { filter: 'spells', spell: 'spells', edit: 'spells', char: 'chars', charedit: 'chars', pick: 'chars', folder: 'folders', folders: 'more', ref: 'more', weapon: 'weapons', wedit: 'weapons' };
+const NAV = [['spells', 'Спели', 'M3 5c4-1 7 0 9 2 2-2 5-3 9-2v14c-4-1-7 0-9 2-2-2-5-3-9-2zM12 7v14'], ['weapons', 'Речі', 'M20 4h-4L7 13l4 4 9-9zM5 12l7 7M8 16l-4 4'], ['chars', 'Персонажі', 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-5 4-7 8-7s8 2 8 7'], ['new', 'Новачкам', 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.5 8.5l-2 5-5 2 2-5z'], ['more', 'Ще', 'M4 7h16M4 12h16M4 17h16']];
+const PARENT = { filter: 'spells', spell: 'spells', edit: 'spells', char: 'chars', charedit: 'chars', pick: 'chars', folder: 'folders', folders: 'more', ref: 'more', weapon: 'weapons', wedit: 'weapons', items: 'weapons', item: 'weapons', loot: 'weapons' };
 
 /* ---------- Маршрути ---------- */
-const scrolls = {}, KEEP = ['spells', 'chars', 'char', 'pick', 'folder', 'folders', 'ref', 'weapons', 'new'];
+const scrolls = {}, KEEP = ['spells', 'chars', 'char', 'pick', 'folder', 'folders', 'ref', 'weapons', 'new', 'items', 'loot'];
 let cur = location.hash, depth = 0;
 const parts = () => { try { return location.hash.replace(/^#\//, '').split('/').map(decodeURIComponent); } catch (e) { return ['spells']; } };
 function render(keep) {
@@ -417,7 +418,7 @@ const done = () => { save(); render(1); };
 function setTag(k, v) { const s = getS(parts()[1]), o = { tags: tagsOf(s), sit: sitOf(s) }; o[k] = togS(o[k], v); db.ov[s.id] = o; done(); }
 function togSpell(c, id) { if (c.spells[id]) delete c.spells[id]; else c.spells[id] = { prep: false, free: false }; }
 const ACT = {
-  ...NEWA, back, go,
+  ...NEWA, ...LOOTA, back, go,
   theme() { db.dark = !db.dark; done(); },
   reset(c) { const f = ctxF(c); Object.assign(f, blankF(), { sort: f.sort }); done(); },
   tagedit() { tagEdit = !tagEdit; render(1); },
@@ -570,6 +571,8 @@ document.addEventListener('input', e => {
   if (d.i === 'q') { ctxF(d.c).q = t.value; save(); drawList(d.c); }
   if (d.i === 'wq') { wf.q = t.value; drawW(getC(parts()[1])); }
   if (d.x === 'w0' || d.x === 'w1') draft.dist[+d.x[1]] = int(t.value, 5, 9999, 20);
+  if (d.i === 'iq') { itf.q = t.value; drawIt(); }
+  if (d.i === 'ls') { db.loot.cfg.s = +t.value; save(); $('#lprev').innerHTML = lprev(); document.querySelectorAll('[data-a=ls]').forEach(b => b.classList.toggle('on', AMT[b.dataset.v][0] === amtName(+t.value))); }
   if (d.i === 'note') { curC().note = t.value; save(); }
   if (d.d && t.tagName !== 'SELECT') draft[d.d] = t.value;
   if (d.x === 'rn') draft.range = int(t.value, 1, 99999, 5) + ' feet';
@@ -579,6 +582,8 @@ document.addEventListener('change', e => {
   const t = e.target, d = t.dataset;
   if (t.id === 'imp') return importFile(t);
   if (d.i === 'free') { getC(parts()[2]).spells[parts()[1]].free = t.checked; save(); }
+  if (d.i === 'isort') { itf.sort = t.value; drawIt(); }
+  if (d.i === 'lcurse') { db.loot.cfg.curse = t.checked; save(); }
   if (d.i === 'wsort') { wf.sort = t.value; drawW(getC(parts()[1])); }
   if (d.i === 'armor') { curC().armor = t.value; done(); }
   if (d.i === 'shield') { curC().shield = t.checked; done(); }
