@@ -14,10 +14,11 @@ const NC = {
   rogue: { who: 'Злодій, шпигун або шукач пригод', play: 'Підкрадаєшся і раз за хід б\'єш у слабке місце. Найкраще бити того, з ким уже б\'ється твій друг. Поза боєм відчиняєш замки та обходиш пастки.', plus: 'Багато навичок, сильний удар', minus: 'Крихкий, не варто лишатися самому', diff: 1, sub: 'thief', role: 'Хитрун' },
   sorcerer: { who: 'Той, хто народився з магією', play: 'Знаєш небагато спелів, але накладаєш їх часто. З 3 рівня можеш їх змінювати, наприклад подвоювати.', plus: 'Потужна магія, короткий список', minus: 'Крихкий, помилку у виборі спелу видно довго', diff: 2, sub: 'draconic', role: 'Бойовий чаклун' },
   warlock: { who: 'Чаклун, який уклав угоду з могутньою істотою', play: 'Щоходу стріляєш містичним вибухом, а сильні спели бережеш для важливої миті. Вони повертаються вже після короткого відпочинку.', plus: 'Просто чаклувати, крута історія', minus: 'Сильних спелів мало', diff: 2, sub: 'fiend', role: 'Темний стрілець' },
-  wizard: { who: 'Вчений, який вивчає магію за книгами', play: 'Стоїш позаду й маєш спел на кожен випадок: вогонь, сон, щит, ілюзії. Нові записуєш у свою книгу.', plus: 'Найбільше спелів у грі', minus: 'Найкрихкіший, треба багато читати', diff: 3, sub: 'evocation', role: 'Знавець магії' }
+  wizard: { who: 'Вчений, який вивчає магію за книгами', play: 'Стоїш позаду й маєш спел на кожен випадок: вогонь, сон, щит, ілюзії. Нові записуєш у свою книгу.', plus: 'Найбільше спелів у грі', minus: 'Найкрихкіший, треба багато читати', diff: 3, sub: 'evocation', role: 'Знавець магії' },
+  artificer: { who: 'Винахідник, який майструє магічні речі', play: 'Чаклуєш через свої винаходи, роздаєш друзям магічну зброю й обладунки, а поруч гупає твоя гармата, механічний пес або ходить костюм, як у Залізної людини.', plus: 'Купа корисних речей для всієї групи й власний механічний друг', minus: 'Багато дрібниць, які треба пам\'ятати, і мало слотів', diff: 3, sub: 'battlesmith', role: 'Майстер на всі руки' }
 };
 const DIFF = ['', 'Легко', 'Середньо', 'Складніше'];
-const CODE = { ba: 'barbarian', br: 'bard', cl: 'cleric', dr: 'druid', fi: 'fighter', mo: 'monk', pa: 'paladin', ra: 'ranger', ro: 'rogue', so: 'sorcerer', wa: 'warlock', wi: 'wizard' };
+const CODE = { ba: 'barbarian', br: 'bard', cl: 'cleric', dr: 'druid', fi: 'fighter', mo: 'monk', pa: 'paladin', ra: 'ranger', ro: 'rogue', so: 'sorcerer', wa: 'warlock', wi: 'wizard', ar: 'artificer' };
 
 /* Питання: [текст відповіді, бали класам, чому (для результату), підказки підкласів] */
 const QZ = [
@@ -112,7 +113,7 @@ const qSave = () => { try { sessionStorage.setItem(QKEY, JSON.stringify(qa)); } 
 const qAns = k => { const i = QZ.findIndex(q => q.k === k); return qa[i] >= 0 ? QZ[i].a[qa[i]] : null; };
 const EASY = ['fighter', 'rogue', 'cleric', 'barbarian', 'paladin', 'ranger', 'warlock', 'sorcerer', 'monk', 'bard', 'druid', 'wizard'];
 function quizTop(ans = qa) {
-  const S = Object.fromEntries(Object.keys(NC).map(k => [k, { k, n: 0, why: [], sub: {} }]));
+  const S = Object.fromEntries(Object.keys(NC).filter(k => k !== 'artificer').map(k => [k, { k, n: 0, why: [], sub: {} }]));
   QZ.forEach((q, i) => {
     const a = ans[i] >= 0 && q.k !== 'race' && q.a[ans[i]]; if (!a) return;
     for (const w of a[1].split(' ')) { const s = S[CODE[w.slice(0, 2)]], n = +w.slice(2); s.n += n; if (n > 1) s.why.push([n, a[2]]); }
@@ -125,20 +126,21 @@ function quizTop(ans = qa) {
 }
 
 /* ---------- Готовий герой 1 рівня ---------- */
-const RACE4 = { barbarian: 'half-orc', bard: 'half-elf', cleric: 'hill-dwarf', druid: 'wood-elf', fighter: 'human', monk: 'wood-elf', paladin: 'human', ranger: 'wood-elf', rogue: 'lightfoot', sorcerer: 'dragonborn', warlock: 'tiefling', wizard: 'high-elf' };
+const RACE4 = { barbarian: 'half-orc', bard: 'half-elf', cleric: 'hill-dwarf', druid: 'wood-elf', fighter: 'human', monk: 'wood-elf', paladin: 'human', ranger: 'wood-elf', rogue: 'lightfoot', sorcerer: 'dragonborn', warlock: 'tiefling', wizard: 'high-elf', artificer: 'rock-gnome' };
 /* Різновид раси, який краще пасує класу */
 const subRace = (r, cls) => ({ dwarf: ['barbarian', 'fighter', 'paladin'].includes(cls) ? 'mountain-dwarf' : 'hill-dwarf', elf: cls === 'wizard' || cls === 'fighter' ? 'high-elf' : ['bard', 'sorcerer', 'warlock', 'paladin'].includes(cls) ? 'drow' : 'wood-elf',
   halfling: ['bard', 'sorcerer', 'warlock', 'paladin', 'rogue'].includes(cls) ? 'lightfoot' : 'stout', gnome: ['rogue', 'ranger', 'monk', 'bard'].includes(cls) ? 'forest-gnome' : 'rock-gnome' })[r] || r;
-const BG4 = { barbarian: 'outlander', bard: 'entertainer', cleric: 'acolyte', druid: 'hermit', fighter: 'soldier', monk: 'hermit', paladin: 'noble', ranger: 'outlander', rogue: 'criminal', sorcerer: 'charlatan', warlock: 'charlatan', wizard: 'sage' };
+const BG4 = { barbarian: 'outlander', bard: 'entertainer', cleric: 'acolyte', druid: 'hermit', fighter: 'soldier', monk: 'hermit', paladin: 'noble', ranger: 'outlander', rogue: 'criminal', sorcerer: 'charlatan', warlock: 'charlatan', wizard: 'sage', artificer: 'guild-artisan' };
 const GEAR = {
   barbarian: { w: 'greataxe handaxe javelin' }, bard: { w: 'rapier dagger', a: 'leather' }, cleric: { w: 'mace light-crossbow', a: 'scale', s: 1 }, druid: { w: 'scimitar', a: 'leather', s: 1 },
   fighter: { w: 'longsword light-crossbow', a: 'chain-mail', s: 1, st: 'Оборона' }, monk: { w: 'shortsword dart' }, paladin: { w: 'longsword javelin', a: 'chain-mail', s: 1 }, ranger: { w: 'longbow shortsword', a: 'leather' },
-  rogue: { w: 'rapier shortbow dagger', a: 'leather' }, sorcerer: { w: 'light-crossbow dagger' }, warlock: { w: 'light-crossbow dagger', a: 'leather' }, wizard: { w: 'quarterstaff' }
+  rogue: { w: 'rapier shortbow dagger', a: 'leather' }, sorcerer: { w: 'light-crossbow dagger' }, warlock: { w: 'light-crossbow dagger', a: 'leather' }, wizard: { w: 'quarterstaff' }, artificer: { w: 'light-crossbow quarterstaff', a: 'scale', s: 1 }
 };
 const START = {
   bard: 'vicious-mockery minor-illusion mage-hand healing-word sleep charm-person faerie-fire', cleric: 'sacred-flame guidance thaumaturgy light spare-the-dying healing-word bless guiding-bolt cure-wounds shield-of-faith sanctuary command',
   druid: 'produce-flame guidance druidcraft healing-word entangle goodberry faerie-fire thunderwave', sorcerer: 'fire-bolt ray-of-frost light prestidigitation mage-hand magic-missile shield sleep',
-  warlock: 'eldritch-blast minor-illusion hex armor-of-agathys', wizard: 'fire-bolt mage-hand light magic-missile shield sleep mage-armor detect-magic find-familiar'
+  warlock: 'eldritch-blast minor-illusion hex armor-of-agathys', wizard: 'fire-bolt mage-hand light magic-missile shield sleep mage-armor detect-magic find-familiar',
+  artificer: 'fire-bolt mending message cure-wounds grease faerie-fire'
 };
 const SMALL = { greataxe: 'battleaxe', greatsword: 'longsword', longbow: 'shortbow' }; // важка зброя незручна малим расам
 function hero(cls, sub, name = '') {

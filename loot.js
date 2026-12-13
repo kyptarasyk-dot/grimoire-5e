@@ -7,7 +7,7 @@ const RARO = 'curvla', PRICE = { c: '50–100 зм', u: '100–500 зм', r: '50
 const ITEM = Object.fromEntries(SRD.items.map(i => [i.id, i]));
 /* Речі, які прикидаються іншими: що побачать гравці */
 const FAKE = { 'bag-of-devouring': 'Торба зберігання', 'dust-of-sneezing-and-choking': 'Пил зникнення', 'potion-of-poison': 'Зілля лікування' };
-const NOGEN = ['deck-of-many-things', 'orb-of-dragonkind', 'sphere-of-annihilation', 'talisman-of-the-sphere']; // лише вручну з архіву
+const NOGEN = ['deck-of-many-things', 'orb-of-dragonkind', 'sphere-of-annihilation', 'talisman-of-the-sphere', 'teeth-of-dahlver-nar', 'mighty-servant', 'baba-yagas-mortar']; // лише вручну з архіву
 
 /* ---------- Група гравців ---------- */
 const PARTY = { ...CLS, archer: 'Воїн-лучник' };
@@ -15,9 +15,9 @@ const KL = Object.fromEntries(Object.entries(CODE).map(([k, v]) => [v, k])); KL.
 const PREFW = { // зброя, якою клас справді користується
   barbarian: 'greataxe battleaxe handaxe greatsword warhammer maul trident javelin', bard: 'rapier shortsword dagger hand-crossbow', cleric: 'mace quarterstaff spear light-crossbow', druid: 'quarterstaff scimitar sickle spear dagger',
   fighter: 'longsword greatsword battleaxe greataxe warhammer halberd glaive maul morningstar flail trident javelin', archer: 'longbow shortbow heavy-crossbow hand-crossbow rapier shortsword scimitar dagger', monk: 'quarterstaff shortsword spear dagger dart',
-  paladin: 'longsword greatsword warhammer mace battleaxe morningstar javelin', ranger: 'longbow shortbow shortsword scimitar rapier longsword', rogue: 'rapier shortsword dagger shortbow hand-crossbow', sorcerer: 'dagger quarterstaff light-crossbow', warlock: 'dagger quarterstaff light-crossbow spear', wizard: 'dagger quarterstaff light-crossbow'
+  paladin: 'longsword greatsword warhammer mace battleaxe morningstar javelin', ranger: 'longbow shortbow shortsword scimitar rapier longsword', rogue: 'rapier shortsword dagger shortbow hand-crossbow', sorcerer: 'dagger quarterstaff light-crossbow', warlock: 'dagger quarterstaff light-crossbow spear', wizard: 'dagger quarterstaff light-crossbow', artificer: 'light-crossbow quarterstaff warhammer dagger spear handaxe'
 };
-const PREFA = { barbarian: 'ms', bard: 'l', cleric: 'ms', druid: 'ls', fighter: 'hs', archer: 'lm', monk: '', paladin: 'hs', ranger: 'lm', rogue: 'l', sorcerer: '', warlock: 'l', wizard: '' };
+const PREFA = { barbarian: 'ms', bard: 'l', cleric: 'ms', druid: 'ls', fighter: 'hs', archer: 'lm', monk: '', paladin: 'hs', ranger: 'lm', rogue: 'l', sorcerer: '', warlock: 'l', wizard: '', artificer: 'ms' };
 const WG = { sword: 'longsword greatsword shortsword rapier scimitar', slash: 'longsword greatsword scimitar', axe: 'battleaxe greataxe handaxe', bow: 'longbow shortbow light-crossbow heavy-crossbow hand-crossbow', any: 'longsword greatsword shortsword rapier scimitar battleaxe greataxe handaxe warhammer maul mace morningstar flail halberd glaive spear quarterstaff dagger longbow shortbow light-crossbow heavy-crossbow hand-crossbow' };
 const AG = { any: 'lmh', medheavy: 'mh', light: 'l', medium: 'm', heavy: 'h', shield: 's' };
 const wOf = who => who.filter(x => x.startsWith('w:')).flatMap(x => (WG[x.slice(2)] || x.slice(2)).split(' '));
@@ -26,10 +26,10 @@ const aOf = who => who.filter(x => x.startsWith('a:')).map(x => AG[x.slice(2)]).
 function fits(it, k) {
   if (it.who[0] === '*') return true;
   const w = wOf(it.who), a = aOf(it.who);
-  if (it.att.length && !it.att.includes(KL[k])) return false;
+  if (it.att.length && !it.att.includes(KL[k]) && !(k === 'artificer' && it.att.includes('wi'))) return false;
   if (w.length) return PREFW[k].split(' ').some(x => w.includes(x));
   if (a) return [...PREFA[k]].some(x => a.includes(x)) && !(k === 'druid' && it.who[0] === 'a:medheavy');
-  return it.who.includes(KL[k]);
+  return it.who.includes(KL[k]) || k === 'artificer' && it.who.includes('wi');
 }
 
 /* ---------- Випадковість ---------- */
@@ -118,7 +118,7 @@ function genMagic(cfg, used = [], cons, r) {
   // «Своє» значно частіше за «чуже»; вага більша, коли річ пасує кільком гравцям
   const foreign = ks.length && chance(.12), n = ks.reduce((s, k) => s + cfg.party[k], 0) || 1;
   const fitN = i => ks.length ? ks.reduce((s, k) => s + (fits(i, k) ? cfg.party[k] : 0), 0) / n : 1;
-  const base = i => (L.w[i.type] ?? 1) * (like.includes(i.id) ? 5 : 1) * ({ p: 1.6, c: 3, w: 1.2, am: 3 }[i.type] || 1) * (['weapon', 'armor'].includes(i.id) ? 5 : 1) * (i.id === 'potion-of-healing' ? 7 : 1) * (i.secret ? .5 : 1);
+  const base = i => (L.w[i.type] ?? 1) * (like.includes(i.id) ? 5 : 1) * ({ p: 1.6, c: 3, w: 1.2, am: 3 }[i.type] || 1) * (['weapon', 'armor'].includes(i.id) ? 5 : 1) * (i.id === 'potion-of-healing' ? 7 : 1) * (i.id === 'unbreakable-arrow' ? .05 : 1) * (i.secret ? .5 : 1);
   let it = !foreign && wpick(pool, i => base(i) * (i.who[0] === '*' ? .6 : fitN(i) && .5 + fitN(i)));
   it ||= wpick(pool, base);
   return roll(it, r, cfg);
@@ -145,7 +145,7 @@ function roll(it, r, cfg) {
   if (it.type === 'am' && it.id === 'ammunition') e.n = 2 + rnd(4) + (r === 'u' ? 3 : 0);
   return e;
 }
-const CASTERSK = ['bard', 'cleric', 'druid', 'paladin', 'ranger', 'sorcerer', 'warlock', 'wizard'];
+const CASTERSK = ['bard', 'cleric', 'druid', 'paladin', 'ranger', 'sorcerer', 'warlock', 'wizard', 'artificer'];
 function genArt(cfg, val, used = []) {
   const A = LOC[cfg.loc].art.filter(x => !used.includes(x));
   return { k: 'a', n: one(A.length ? A : LOC[cfg.loc].art), val: nice(val) };
@@ -173,6 +173,7 @@ function genLoot(cfg) {
   }
   const x = ITEMS_N[cfg.s] * L.magic; let n = Math.floor(x) + chance(x % 1), big = cfg.s >= 8;
   for (; n > 0; n--) { const c = !big && chance(.72 - cfg.s * .035); big = false; const e = genMagic(cfg, out.filter(e => e.k === 'm').map(e => e.id), c); if (e) out.push(e); }
+  if (chance(cfg.s <= 3 ? .25 : .4)) { const e = genMagic(cfg, out.filter(e => e.k === 'm').map(e => e.id), false, 'c'); if (e) out.push(e); } // кумедна дрібничка
   for (let i = cfg.s <= 3 ? 1 + rnd(2) : 2 + rnd(2); i > 0; i--) out.push(genGood(cfg, names('h')));
   for (let i = cfg.s <= 3 ? +chance(.6) : 1 + rnd(2); i > 0; i--) out.push(genOdd(cfg, names('o')));
   return out;
@@ -193,19 +194,19 @@ function nameM(e, player) {
 const coinT = e => [[e.pp, 'пм'], [e.gp, 'зм'], [e.sp, 'см'], [e.cp, 'мм']].filter(x => x[0]).map(x => `${uaN(x[0])} ${x[1]}`).join(', ') || '0 зм';
 const worth = e => e.k === 'c' ? e.pp * 10 + e.gp + e.sp / 10 + e.cp / 100 : e.val || 0;
 const titleE = (e, pl) => e.k === 'c' ? coinT(e) : e.k === 'm' ? nameM(e, pl) : e.k === 'g' ? `${e.n[0].toUpperCase() + e.n.slice(1)}${e.q > 1 ? `, ${e.q} шт.` : ''}` : e.n;
-const textM = it => md(it.d) + (it.secret ? `<details class="dm-only"><summary>Секрет для Майстра</summary>${md(it.secret)}</details>` : '');
+const textM = it => md(it.d) + (it.use ? `<p><b>У грі.</b> ${E(it.use)}</p>` : '') + (it.fun ? `<p class="fun"><b>Ідея.</b> ${E(it.fun)}</p>` : '') + (it.secret ? `<details class="dm-only"><summary>Секрет для Майстра</summary>${md(it.secret)}</details>` : '');
 const attT = it => it.att.length ? `налаштування: ${it.att.length === 12 ? 'будь-хто' : it.att.map(k => CLS[CODE[k]].toLowerCase()).join(', ')}` : it.need ? `налаштування${it.need === 'дварф' ? ': лише дварф' : ''}` : '';
 const rarH = r => `<span class="rar r-${r}">${RAR[r]}</span>`;
 
 /* ---------- Стан ---------- */
-let itf = { q: '', t: [], r: [], cls: '', att: '', sort: 'name' };
+let itf = { q: '', t: [], r: [], cls: '', att: '', src: '', sort: 'name' };
 const TABS = t => `<div class="tabs">${[['weapons', 'Зброя'], ['items', 'Магічні речі'], ['loot', 'Лут']].map(([k, n]) => `<button data-a="rtab" data-v="${k}" class="${t === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
 function drawIt() {
-  const q = itf.q.trim().toLowerCase(), L = SRD.items.filter(i => (!q || (i.uk + ' ' + i.en + ' ' + i.vars.map(v => v[0]).join(' ')).toLowerCase().includes(q)) && (!itf.t.length || itf.t.includes(i.type)) && (!itf.r.length || itf.r.some(r => i.rar.includes(r))) && (!itf.cls || fits(i, itf.cls)) && (!itf.att || (itf.att === 'n') === !i.need));
+  const q = itf.q.trim().toLowerCase(), L = SRD.items.filter(i => (!q || (i.uk + ' ' + i.en + ' ' + i.vars.map(v => v[0]).join(' ')).toLowerCase().includes(q)) && (!itf.t.length || itf.t.includes(i.type)) && (!itf.r.length || itf.r.some(r => i.rar.includes(r))) && (!itf.cls || fits(i, itf.cls)) && (!itf.src || (itf.src === 'base') === !i.src) && (!itf.att || (itf.att === 'n') === !i.need));
   const o = i => RARO.indexOf(i.rar[0]);
   L.sort((a, b) => (itf.sort === 'rar' ? o(a) - o(b) : itf.sort === 'type' ? Object.keys(IT).indexOf(a.type) - Object.keys(IT).indexOf(b.type) : 0) || a.uk.localeCompare(b.uk, 'uk'));
   const G = i => itf.sort === 'rar' ? RAR[i.rar[0]] : itf.sort === 'type' ? IT[i.type] : '';
-  $('#list').innerHTML = `<p class="mut" style="margin:0 0 8px">Знайдено: ${L.length}</p>` + (L.map((i, n) => (G(i) && (!n || G(L[n - 1]) !== G(i)) ? `<h3 class="grp">${G(i)}</h3>` : '') + `<div class="card"><a href="#/item/${i.id}"><b>${E(i.uk)}</b><br><small>${IT[i.type]}${i.need ? ' · налаштування' : ''}</small><br>${i.rar.map(rarH).join(' ')}</a></div>`).join('') || '<div class="empty">Нічого не знайдено. Спробуй прибрати частину умов.</div>');
+  $('#list').innerHTML = `<p class="mut" style="margin:0 0 8px">Знайдено: ${L.length}</p>` + (L.map((i, n) => (G(i) && (!n || G(L[n - 1]) !== G(i)) ? `<h3 class="grp">${G(i)}</h3>` : '') + `<div class="card"><a href="#/item/${i.id}"><b>${E(i.uk)}</b>${bk(i.src)}<br><small>${IT[i.type]}${i.need ? ' · налаштування' : ''}</small><span class="gist">${E(lead(i.d.replace(/\n[\s\S]*/, ''))[0])}</span>${i.rar.map(rarH).join(' ')}</a></div>`).join('') || '<div class="empty">Нічого не знайдено. Спробуй прибрати частину умов.</div>');
 }
 /* Картка знахідки */
 function lootCard(e, i) {
@@ -216,20 +217,20 @@ function lootCard(e, i) {
     return fits(it, k) && (!e.b || (wOf(it.who).length ? PREFW[k].split(' ').includes(e.b) : PREFA[k].includes(SRD.armor.find(a => a.id === e.b)?.cat)));
   }), s = e.sp && getS(e.sp);
   const fit = !ks.length || it.who[0] === '*' ? '' : ok.length ? `Підійде: ${ok.map(k => PARTY[k]).join(', ')}` : 'Вашій групі не підійде, зате можна продати';
-  return `<div class="lt km r-${e.r}"><details class="g"><summary><b>${E(nameM(e))}</b>${rarH(e.r)}${it.secret ? ' <span class="rar sec">є секрет</span>' : ''}<small>${IT[it.type]}${attT(it) ? ' · ' + attT(it) : ''}</small>${fit ? `<small class="${ok.length ? 'fit' : ''}">${fit}</small>` : ''}</summary>${s ? `<p><a href="#/spell/${s.id}">Спел: ${E(s.uk)}</a>, ${s.lvl ? s.lvl + ' круг' : 'замовляння'}</p>` : ''}${textM(it)}${FAKE[e.id] ? `<p class="mut">Гравцям скажи, що це ${low(FAKE[e.id])}.</p>` : ''}<p class="mut">Ціна приблизно ${PRICE[e.r]}${CONS(it) ? ', одноразові речі вдвічі дешевші' : ''}.</p></details>${btn}</div>`;
+  return `<div class="lt km r-${e.r}"><details class="g"><summary><b>${E(nameM(e))}</b>${rarH(e.r)}${bk(it.src)}${it.secret ? ' <span class="rar sec">є секрет</span>' : ''}<small>${IT[it.type]}${attT(it) ? ' · ' + attT(it) : ''}</small><span class="gist">${E(lead(it.d.replace(/\n[\s\S]*/, ''))[0])}</span>${fit ? `<small class="${ok.length ? 'fit' : ''}">${fit}</small>` : ''}</summary>${s ? `<p><a href="#/spell/${s.id}">Спел: ${E(s.uk)}</a>, ${s.lvl ? s.lvl + ' круг' : 'замовляння'}</p>` : ''}${textM(it)}${FAKE[e.id] ? `<p class="mut">Гравцям скажи, що це ${low(FAKE[e.id])}.</p>` : ''}<p class="mut">Ціна приблизно ${PRICE[e.r]}${CONS(it) ? ', одноразові речі вдвічі дешевші' : ''}.</p></details>${btn}</div>`;
 }
 const LOOTV = {
   items() {
     head('Магічні речі');
-    const n = itf.t.length + itf.r.length + !!itf.cls + !!itf.att;
-    $('#main').innerHTML = TABS('items') + `<div class="row"><input class="g" type="search" data-i="iq" value="${E(itf.q)}" placeholder="Назва предмета" aria-label="Пошук предмета"></div><details data-k="itf" ${openK === 'itf' ? 'open' : ''}><summary>Фільтри${n ? ': ' + n : ''}</summary><h3>Вид</h3>${chips(IT, itf.t, 'itt')}<h3>Рідкість</h3>${chips(RAR, itf.r, 'itr')}<h3>Кому пасує</h3>${chips(CLS, [itf.cls], 'itc')}<h3>Налаштування</h3>${chips({ y: 'Потрібне', n: 'Не потрібне' }, [itf.att], 'ita')}</details><label class="srt" style="margin:4px 0 10px"><span>Спершу</span><select data-i="isort">${opts({ name: 'за назвою', rar: 'за рідкістю', type: 'за видом' }, itf.sort)}</select></label><div id="list"></div>`;
+    const n = itf.t.length + itf.r.length + !!itf.cls + !!itf.att + !!itf.src;
+    $('#main').innerHTML = TABS('items') + `<div class="row"><input class="g" type="search" data-i="iq" value="${E(itf.q)}" placeholder="Назва предмета" aria-label="Пошук предмета"></div><details data-k="itf" ${openK === 'itf' ? 'open' : ''}><summary>Фільтри${n ? ': ' + n : ''}</summary><h3>Вид</h3>${chips(IT, itf.t, 'itt')}<h3>Рідкість</h3>${chips(RAR, itf.r, 'itr')}<h3>Кому пасує</h3>${chips(CLS, [itf.cls], 'itc')}<h3>Налаштування</h3>${chips({ y: 'Потрібне', n: 'Не потрібне' }, [itf.att], 'ita')}<h3>Книга</h3>${chips({ base: 'Базові правила', new: 'Таша, Занатар, Майстер' }, [itf.src], 'itsrc')}</details><label class="srt" style="margin:4px 0 10px"><span>Спершу</span><select data-i="isort">${opts({ name: 'за назвою', rar: 'за рідкістю', type: 'за видом' }, itf.sort)}</select></label><div id="list"></div>`;
     drawIt();
   },
   item(id) {
     const it = ITEM[id]; if (!it) return go('#/items');
     const who = it.who[0] === '*' ? 'усім' : Object.keys(CLS).filter(k => fits(it, k)).map(k => CLS[k]).join(', ');
     head(it.uk, 1);
-    $('#main').innerHTML = `<section><p class="mut" style="margin:0 0 8px">${E(it.en)}</p><dl><dt>Вид</dt><dd>${IT[it.type]}</dd><dt>Рідкість</dt><dd>${it.rar.map(rarH).join(' ')}</dd><dt>Налаштування</dt><dd>${it.need ? low(attT(it)).replace(/^налаштування:? ?/, '') || 'потрібне' : 'не потрібне'}</dd><dt>Пасує</dt><dd>${who || 'за обставинами'}</dd><dt>Ціна</dt><dd>${[...new Set(it.rar.map(r => PRICE[r]))].join('; ')}<br><small class="mut">Приблизно, остаточно вирішує Майстер</small></dd></dl></section>`
+    $('#main').innerHTML = `<section><p class="mut" style="margin:0 0 8px">${E(it.en)}${it.src ? bk(it.src) + ' ' + BOOK[it.src] : ''}</p><dl><dt>Вид</dt><dd>${IT[it.type]}</dd><dt>Рідкість</dt><dd>${it.rar.map(rarH).join(' ')}</dd><dt>Налаштування</dt><dd>${it.need ? low(attT(it)).replace(/^налаштування:? ?/, '') || 'потрібне' : 'не потрібне'}</dd><dt>Пасує</dt><dd>${who || 'за обставинами'}</dd><dt>Ціна</dt><dd>${[...new Set(it.rar.map(r => PRICE[r]))].join('; ')}<br><small class="mut">Приблизно, остаточно вирішує Майстер</small></dd></dl></section>`
       + sec('Опис', textM(it)) + (it.vars.length ? sec('Різновиди', `<ul>${it.vars.map(v => `<li>${E(v[0])}${it.rar.length > 1 ? ' ' + rarH(v[1]) : ''}</li>`).join('')}</ul>`) : '')
       + (it.sp.length ? sec('Спели з опису', `<div class="chips">${it.sp.map(s => `<a class="btn" href="#/spell/${s}">${E(getS(s).uk)}</a>`).join('')}</div>`) : '')
       + (it.need ? '<p class="mut">Налаштування: короткий відпочинок поруч із річчю. Одночасно можна мати не більше трьох налаштованих.</p>' : '');
@@ -261,7 +262,7 @@ function lprev() {
 const ldone = () => { save(); render(1); };
 const LOOTA = {
   rtab: v => replaceTab(v),
-  itt(v) { itf.t = tog(itf.t, v); render(1); }, itr(v) { itf.r = tog(itf.r, v); render(1); }, itc(v) { itf.cls = itf.cls === v ? '' : v; render(1); }, ita(v) { itf.att = itf.att === v ? '' : v; render(1); },
+  itt(v) { itf.t = tog(itf.t, v); render(1); }, itr(v) { itf.r = tog(itf.r, v); render(1); }, itc(v) { itf.cls = itf.cls === v ? '' : v; render(1); }, ita(v) { itf.att = itf.att === v ? '' : v; render(1); }, itsrc(v) { itf.src = itf.src === v ? '' : v; render(1); },
   lt(v) { db.loot.cfg.t = +v; ldone(); }, lloc(v) { db.loot.cfg.loc = v; ldone(); }, ls(v) { db.loot.cfg.s = +v; ldone(); },
   lpp(v) { const p = db.loot.cfg.party; p[v] = Math.min(9, (p[v] || 0) + 1); ldone(); }, lpm(v) { const p = db.loot.cfg.party; if (--p[v] < 1) delete p[v]; ldone(); }, lpc() { db.loot.cfg.party = {}; ldone(); },
   lmy() { const p = {}; db.chars.forEach(c => { const k = c.cls === 'fighter' && c.opts.style.includes('Стрільба') ? 'archer' : c.cls; p[k] = Math.min(9, (p[k] || 0) + 1); }); db.loot.cfg.party = p; ldone(); },

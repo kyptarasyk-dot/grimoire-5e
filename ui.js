@@ -70,7 +70,7 @@ function card(s, f, ch, mode) {
   if (mode === 'pick') { const on = auto || ch.spells[s.id]; btn = b('pick', on, on ? 'Прибрати' : 'Додати', on ? '✓' : '+', auto); }
   if (mode === 'folder') btn = b('unfold', 0, 'Прибрати з папки', '×');
   if (mode === 'char' && ch.cls === 'wizard' && s.lvl && !auto) { const on = ch.spells[s.id].prep; btn = b('prep', on, 'Підготувати', on ? '★' : '☆'); }
-  return `<div class="card"><a href="#/spell/${encodeURIComponent(s.id)}${ch ? '/' + encodeURIComponent(ch.id) : ''}"><b>${E(s.uk)}</b><br><small>${E(s.en)}${s.en ? ' · ' : ''}${lvlT(s.lvl)} · ${SCHOOL[s.school]}${s.conc ? ' · конц.' : ''}${s.rit ? ' · ритуал' : ''}</small><br>${[...tagsOf(s)].map(t => TAG[t] ? `<span class="tag">${TAG[t]}</span>` : '').join('')}${s.area ? `<span class="tag">${E(areaT(s.area))}</span>` : ''}</a>${dice ? `<div class="dm"><strong>${heal ? '+' : ''}${num(avg(dice, ch ? cmod(ch) : 0))}</strong><small>${E(dice)}</small></div>` : ''}${btn}</div>`;
+  return `<div class="card"><a href="#/spell/${encodeURIComponent(s.id)}${ch ? '/' + encodeURIComponent(ch.id) : ''}"><b>${E(s.uk)}</b>${bk(s.src)}<br><small>${E(s.en)}${s.en ? ' · ' : ''}${lvlT(s.lvl)} · ${SCHOOL[s.school]}${s.conc ? ' · конц.' : ''}${s.rit ? ' · ритуал' : ''}</small><br>${[...tagsOf(s)].map(t => TAG[t] ? `<span class="tag">${TAG[t]}</span>` : '').join('')}${s.area ? `<span class="tag">${E(areaT(s.area))}</span>` : ''}</a>${dice ? `<div class="dm"><strong>${heal ? '+' : ''}${num(avg(dice, ch ? cmod(ch) : 0))}</strong><small>${E(dice)}</small></div>` : ''}${btn}</div>`;
 }
 const fCount = f => ['lvl', 'src', 'school', 'tags', 'sit', 'dt', 'time', 'misc', 'save'].reduce((n, k) => n + f[k].length, 0) + (f.cls ? 1 : 0);
 function toolbar(f, c) {
@@ -104,9 +104,9 @@ const raceLine = r => `${ABS.filter(a => r.ab[a]).map(a => `${AB[a]} +${r.ab[a]}
 const ftx = d => { const [h, ...li] = d.split('¶'); return `${h ? `<p>${E(h)}</p>` : ''}${li.length ? `<ul>${li.map(x => `<li>${E(x)}</li>`).join('')}</ul>` : ''}`; };
 /* Картка вміння: суть видно одразу, подробиці відкриваються натиском. kind — показати вид дії (коли список не згруповано) */
 const lead = d => { const [h, ...li] = d.split('¶'); let i = -1; const re = /[.!?]\s+(?=[А-ЯІЇЄҐ«])/g; for (let m; (m = re.exec(h));) if (m.index >= 45) { i = m.index + 1; break; } return i < 0 ? [h, li.join('¶') ? '¶' + li.join('¶') : ''] : [h.slice(0, i), h.slice(i).trim() + (li.length ? '¶' + li.join('¶') : '')]; };
-const featCard = ([l, n, d, k = 'p', src], c, kind) => {
+const featCard = ([l, n, d, k = 'p', src, bs], c, kind) => {
   const now = c ? nowOf(c, n) : '', [a, rest] = lead(d), sub = [kind && KIND[k], l && `${l} рівень`].filter(Boolean).join(' · ');
-  const head = `<span><b>${E(n)}</b>${now ? `<strong>${E(now)}</strong>` : ''}<em>${E(a)}</em>${sub ? `<small>${sub}</small>` : ''}</span>`;
+  const head = `<span><b>${E(n)}</b>${bk(bs)}${now ? `<strong>${E(now)}</strong>` : ''}<em>${E(a)}</em>${sub ? `<small>${sub}</small>` : ''}</span>`;
   return rest ? `<details class="ab2 k-${k}"><summary>${head}</summary>${ftx(rest)}</details>` : `<div class="ab2 k-${k}"><div class="sum">${head}</div></div>`;
 };
 const featH = (L, c, kind) => L.map(f => featCard(f, c, kind)).join('');
@@ -177,7 +177,7 @@ const CT = {
   },
   feat(c) {
     const K = SRD.cls[c.cls], S = subOk(c) ? SRD.sub[c.sub] : null, R = raceOf(c), B = SRD.bgs[c.bg], next = [...K.f, ...(S?.f || [])].filter(f => f[0] > c.level).sort((a, b) => a[0] - b[0]);
-    const optH = (title, n, list, sel, act, v) => `<section><h2>${title}</h2>${sel.length > n ? `<p class="over">Забагато: ${sel.length} з ${n}</p>` : ''}${sel.map(x => { const o = list.find(i => i[0] === x); return o ? `<p class="ft"><b>${E(o[0])}</b><br>${E(o[1])}</p>` : ''; }).join('')}<details data-k="${act}${v}" ${openK === act + v ? 'open' : ''}><summary>${sel.length < n ? `Вибрати ще ${n - sel.length}` : 'Змінити вибір'}</summary>${list.filter(o => !o[2] || o[2] <= c.level).map(o => `<button type="button" class="pickrow ${sel.includes(o[0]) ? 'on' : ''}" aria-pressed="${sel.includes(o[0])}" data-a="${act}" data-v="${E(v + o[0])}"><b>${E(o[0])}</b><small>${E(o[1])}</small></button>`).join('')}</details></section>`;
+    const optH = (title, n, list, sel, act, v) => `<section><h2>${title}</h2>${sel.length > n ? `<p class="over">Забагато: ${sel.length} з ${n}</p>` : ''}${sel.map(x => { const o = list.find(i => i[0] === x); return o ? `<p class="ft"><b>${E(o[0])}</b>${bk(o[3])}<br>${E(o[1])}</p>` : ''; }).join('')}<details data-k="${act}${v}" ${openK === act + v ? 'open' : ''}><summary>${sel.length < n ? `Вибрати ще ${n - sel.length}` : 'Змінити вибір'}</summary>${list.filter(o => !o[2] || o[2] <= c.level).map(o => `<button type="button" class="pickrow ${sel.includes(o[0]) ? 'on' : ''}" aria-pressed="${sel.includes(o[0])}" data-a="${act}" data-v="${E(v + o[0])}"><b>${E(o[0])}</b>${bk(o[3])}<small>${E(o[1])}</small></button>`).join('')}</details></section>`;
     return featG(featsOf(c), c) + (c.level >= subLvl(c.cls) && !c.sub ? `<section><p style="margin:0">Час обрати підклас. <a href="#/charedit/${E(c.id)}">Обрати</a></p></section>` : '')
       + optGroups(c).map(g => optH(g.o.uk, g.n, g.o.l, c.opts[g.k], 'opt', g.k + ':')).join('')
       + (R ? sec('Раса: ' + R.uk, `<p style="margin:0">${raceLine(R)} ${E(R.d)}</p>`) : '') + (B ? sec('Передісторія: ' + B.uk, `<p style="margin:0">${E(B.t)}. ${E(B.d)}</p>`) : '')
@@ -226,7 +226,7 @@ const V = {
     const dn = [s.dmg?.note, s.dmg?.rep && 'Може завдавати шкоди повторно'].filter(Boolean).join('. ');
     const hasMod = [s.dmg?.at, s.heal].some(x => x && Object.values(x).some(v => v.includes('МОД')));
     head(s.uk, 1, s.mine ? `<button data-a="go" data-v="#/edit/${E(s.id)}" aria-label="Редагувати">✎</button>` : '');
-    $('#main').innerHTML = `<section><p class="mut" style="margin-top:0">${E(s.en)}${s.en ? ' · ' : ''}${s.ru ? E(s.ru) + ' · ' : ''}${lvlT(s.lvl)} · ${SCHOOL[s.school]} · ${E(s.src)}</p><dl>`
+    $('#main').innerHTML = `<section><p class="mut" style="margin-top:0">${E(s.en)}${s.en ? ' · ' : ''}${s.ru ? E(s.ru) + ' · ' : ''}${lvlT(s.lvl)} · ${SCHOOL[s.school]} · ${BOOK[s.src] ? bk(s.src) + ' ' + BOOK[s.src] : E(s.src)}</p><dl>`
       + d('Час', E(timeT(s.time)) + (s.rit ? ' (можна ритуалом)' : '')) + d('Дистанція', E(rangeT(s.range))) + d('Зона', E(areaT(s.area)))
       + d('Компоненти', [...s.comp].map(c => ({ V: 'голос', S: 'жест', M: 'матеріал' })[c]).join(', ') + (s.mat ? ` <span class="mut">(${E(s.mat)})</span>` : ''))
       + d('Тривалість', E(durT(s.dur)) + (s.conc ? ', <b>концентрація</b>' : '')) + d('Рятунок', s.save ? AB[s.save] + (s.half ? ' (успіх: половина шкоди)' : '') : '')
@@ -267,14 +267,14 @@ const V = {
     }
     const c = draft, K = SRD.cls[c.cls], key = castAb(c), sl = subLvl(c.cls), R = raceOf(c), B = SRD.bgs[c.bg], spent = ABS.reduce((t, a) => t + (COST[c.ab[a]] ?? 0), 0);
     head(isNew ? 'Новий персонаж' : 'Редагування', 1);
-    const radio = (a, v, on, t, d) => `<button type="button" class="pickrow ${on ? 'on' : ''}" aria-pressed="${on}" data-a="${a}" data-v="${v}"><b>${t}</b>${d ? `<small>${d}</small>` : ''}</button>`;
+    const radio = (a, v, on, t, d, bg = '') => `<button type="button" class="pickrow ${on ? 'on' : ''}" aria-pressed="${on}" data-a="${a}" data-v="${v}"><b>${t}</b>${bg}${d ? `<small>${d}</small>` : ''}</button>`;
     const abIn = a => c.method === 'std' ? `<select data-ab="${a}" aria-label="${AB[a]}">${STD.map(n => `<option${c.ab[a] === n ? ' selected' : ''}>${n}</option>`).join('')}</select>`
       : c.method === 'buy' ? `<div class="step"><button data-a="buy" data-v="${a}:-1" ${c.ab[a] <= 8 ? 'disabled' : ''} aria-label="${AB[a]} менше">−</button><span>${c.ab[a]}</span><button data-a="buy" data-v="${a}:1" ${c.ab[a] >= 15 || spent - COST[c.ab[a]] + COST[c.ab[a] + 1] > 27 ? 'disabled' : ''} aria-label="${AB[a]} більше">+</button></div>`
         : `<input type="number" inputmode="numeric" min="1" max="30" data-ab="${a}" value="${c.ab[a]}" aria-label="${AB[a]}">`;
     const asi = asiMax(c), used = asiUsed(c);
     $('#main').innerHTML = `<section><label class="f">Ім'я<input data-d="name" value="${E(c.name)}" maxlength="60"></label><label class="f">Рівень<select data-d="level">${opts(Object.fromEntries(range(1, 20).map(n => [n, n])), c.level)}</select></label></section>`
       + sec('Клас', chips(CLS, [c.cls], 'ecls')
-        + `<h3>Підклас</h3>${c.level < sl ? `<p class="mut">Почне діяти з ${sl} рівня. Можеш обрати вже зараз або потім.</p>` : ''}${Object.keys(subsOf(c.cls)).map(k => radio('esub', k, c.sub === k, SUB[k], SRD.sub[k].sum)).join('')}${radio('esub', 'other', c.sub === 'other', 'Інший', 'Не з Книги гравця, впишу назву сам')}${c.sub === 'other' ? `<label class="f">Назва підкласу<input data-d="subName" value="${E(c.subName)}" maxlength="60"></label>` : ''}${c.sub === 'land' ? `<h3>Місцевість</h3>${chips(LAND, [c.land], 'eland')}` : ''}`)
+        + `<h3>Підклас</h3>${c.level < sl ? `<p class="mut">Почне діяти з ${sl} рівня. Можеш обрати вже зараз або потім.</p>` : ''}${Object.keys(subsOf(c.cls)).map(k => radio('esub', k, c.sub === k, SUB[k], SRD.sub[k].sum, bk(SRD.sub[k].src))).join('')}${radio('esub', 'other', c.sub === 'other', 'Інший', 'Впишу назву сам')}${c.sub === 'other' ? `<label class="f">Назва підкласу<input data-d="subName" value="${E(c.subName)}" maxlength="60"></label>` : ''}${c.sub === 'land' ? `<h3>Місцевість</h3>${chips(LAND, [c.land], 'eland')}` : ''}`)
       + sec('Раса', `${chips(Object.fromEntries(Object.entries(RB).map(([k, r]) => [k, r[0]])), [baseR(c.race)], 'erace')}${c.race && RB[baseR(c.race)][1].length > 1 ? `<h3>Різновид</h3>${RB[baseR(c.race)][1].map(k => radio('esubr', k, c.race === k, SRD.races[k].uk, raceLine(SRD.races[k]))).join('')}` : ''}${R ? `<p class="mut">${raceLine(R)}<br>${E(R.d)}</p>` : ''}${R?.any ? `<h3>+1 до ${R.any} характеристик</h3>${chips(only(AB, a => !R.ab[a]), c.rch, 'erch')}` : ''}`)
       + sec('Передісторія', `<select data-d="bg" aria-label="Передісторія">${opts(Object.fromEntries(Object.entries(SRD.bgs).map(([k, r]) => [k, r.uk])), c.bg, 'Не обрано')}</select>${B ? `<p class="mut">Навички: ${B.sk.map(k => SKILL[k][0]).join(', ')}. ${E(B.t)}.<br>${E(B.d)}</p>` : ''}`)
       + sec('Характеристики', chips({ std: '15 14 13 12 10 8', buy: '27 очок', man: 'Вручну' }, [c.method], 'method')
@@ -293,15 +293,15 @@ const V = {
       ch.ab = Object.fromEntries(ABS.map(a => [a, 16]));
       head(CLS[id], 1);
       $('#main').innerHTML = sec('Основне', `<p style="margin:0">Кістка хітів d${K.hd}. Рятунки: ${K.saves.map(a => AB[a]).join(', ')}. Навичок на вибір: ${K.skillN}. Підвищення характеристик на рівнях: ${K.asi.join(', ')}.</p>`)
-        + (K.lv ? sec('Спели за рівнями', progH(ch, 1) + (PREP.includes(id) ? '<p class="mut">Підготовлені пораховано для характеристики 16 (+3).</p>' : '')) : '') + `<h2>Уміння класу</h2>${featH(K.f, null, 1)}`
-        + `<h2>Підкласи</h2>` + Object.keys(subsOf(id)).map(k => `<details class="det"><summary><b>${SUB[k]}</b> <small>${SRD.sub[k].en}<br>${SRD.sub[k].sum}</small></summary>${featH(SRD.sub[k].f, null, 1)}${SRD.sub[k].spells.length && k !== 'land' ? `<h3>Спели підкласу</h3>${subSpH(k)}` : ''}</details>`).join('');
+        + (K.lv ? sec('Спели за рівнями', progH(ch, 1) + (PREP.includes(id) ? '<p class="mut">Підготовлені пораховано для характеристики 16 (+3).</p>' : '')) : '') + `<h2>Уміння класу</h2>${featH(K.f, null, 1)}${K.of ? `<details class="det"><summary><b>Додаткові вміння</b>${bk('TCE')} <small>Необов'язкові, лише з дозволу Майстра</small></summary>${featH(K.of, null, 1)}</details>` : ''}`
+        + `<h2>Підкласи</h2>` + Object.keys(subsOf(id)).map(k => `<details class="det"><summary><b>${SUB[k]}</b>${bk(SRD.sub[k].src)} <small>${SRD.sub[k].en}<br>${SRD.sub[k].sum}</small></summary>${featH(SRD.sub[k].f, null, 1)}${SRD.sub[k].spells.length && k !== 'land' ? `<h3>Спели підкласу</h3>${subSpH(k)}` : ''}</details>`).join('');
       return;
     }
     const titles = { classes: 'Класи', races: 'Раси', bgs: 'Передісторії', feats: 'Риси', opts: 'Варіанти вмінь' };
     if (!X && !titles[kind]) return go('#/more');
     head(X?.uk || titles[kind], 1);
-    const L = (a) => `<section>${a.map(([n, d, lv]) => `<p class="ft"><b>${E(n)}</b>${lv ? ` <small>з ${lv} рівня</small>` : ''}<br>${E(d)}</p>`).join('')}</section>`;
-    $('#main').innerHTML = kind === 'classes' ? Object.entries(CLS).map(([k, t]) => `<div class="card"><a href="#/ref/class/${k}"><b>${t}</b><br><small>${Object.keys(subsOf(k)).map(x => SUB[x]).join(', ')}</small></a></div>`).join('')
+    const L = (a) => `<section>${a.map(([n, d, lv, bs]) => `<p class="ft"><b>${E(n)}</b>${bk(bs)}${lv ? ` <small>з ${lv} рівня</small>` : ''}<br>${E(d)}</p>`).join('')}</section>`;
+    $('#main').innerHTML = kind === 'classes' ? Object.entries(CLS).map(([k, t]) => `<div class="card"><a href="#/ref/class/${k}"><b>${t}</b>${bk(SRD.cls[k].src)}<br><small>${Object.keys(subsOf(k)).map(x => SUB[x]).join(', ')}</small></a></div>`).join('')
       : kind === 'races' ? L(Object.values(SRD.races).map(r => [r.uk, raceLine(r) + ' ' + r.d])) : kind === 'feats' ? L(SRD.feats)
         : kind === 'bgs' ? L(Object.values(SRD.bgs).map(b => [b.uk, `${b.sk.map(k => SKILL[k][0]).join(', ')}. ${b.t}. ${b.d}`]))
           : kind === 'opts' ? Object.values(SRD.opts).map(o => `<h2>${o.uk}</h2>${L(o.l)}`).join('')
@@ -382,6 +382,7 @@ const V = {
   more() {
     head('Ще');
     $('#main').innerHTML = sec('Вигляд', `<button class="btn" data-a="theme">${db.dark ? 'Увімкнути світлу тему' : 'Увімкнути темну тему'}</button>`)
+      + sec('Книги', `<p><span class="bk">TCE</span> Синя плашка означає: не з Книги гравця. Там трапляються надто сильні речі, тож вирішує Майстер.</p><label class="row"><input type="checkbox" data-i="xl" ${db.xl ? 'checked' : ''}><span class="g">Розширені списки спелів із «Казана Таші» <span class="mut">(класи бачать більше звичайних спелів)</span></span></label>`)
       + sec('Папки', `<p>Складай спели в папки: для персонажа, пригоди чи просто улюблені.</p><a class="btn" href="#/folders">Мої папки${db.folders.length ? ': ' + db.folders.length : ''}</a>`)
       + sec('Резервна копія', `<p>Персонажі, папки та свої спели зберігаються лише на цьому пристрої. Збережи файл, щоб не втратити їх або перенести на інший.</p><div class="row"><button class="btn p" data-a="export">Зберегти у файл</button><label class="btn">Відновити з файлу<input type="file" id="imp" accept=".json,application/json"></label></div>${canSave ? '' : '<p class="over">Браузер не дозволяє зберігати дані. Зміни зникнуть після закриття.</p>'}`)
       + sec('Довідник', `<div class="chips">${[['classes', 'Класи й підкласи'], ['races', 'Раси'], ['bgs', 'Передісторії'], ['feats', 'Риси'], ['opts', 'Стилі, прийоми, виклики'], ['armor', 'Обладунки'], ['cond', 'Стани'], ['act', 'Дії в бою']].map(([k, t]) => `<a class="btn" href="#/ref/${k}">${t}</a>`).join('')}</div>`)
@@ -582,6 +583,7 @@ document.addEventListener('change', e => {
   const t = e.target, d = t.dataset;
   if (t.id === 'imp') return importFile(t);
   if (d.i === 'free') { getC(parts()[2]).spells[parts()[1]].free = t.checked; save(); }
+  if (d.i === 'xl') { db.xl = t.checked; save(); }
   if (d.i === 'hlv') { hlv = +t.value; render(1); }
   if (d.i === 'isort') { itf.sort = t.value; drawIt(); }
   if (d.i === 'lcurse') { db.loot.cfg.curse = t.checked; save(); }

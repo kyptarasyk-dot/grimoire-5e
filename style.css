@@ -43,6 +43,10 @@ label.f>*{margin-top:3px;color:var(--tx);font-size:16px}
 .chip{background:var(--in);border:1px solid var(--ln);border-radius:8px;min-height:44px;min-width:44px;padding:6px 12px}
 .chip.dim{border-style:dashed}
 .chip.on{background:var(--ac);border-color:var(--ac);color:var(--acT);font-weight:600}
+.bk{display:inline-block;font:600 11.5px/1.5 system-ui,sans-serif;background:#1f5fa8;color:#fff;border-radius:4px;padding:0 6px;margin-left:4px;vertical-align:2px;letter-spacing:.3px}
+details[open]>summary .gist{display:none}
+.gist{display:block;margin:4px 0 2px;font-size:15px}
+.fun{border-left:3px solid var(--ac,#8a2420);padding-left:10px}
 .tag{display:inline-block;font-size:12.5px;border:1px solid var(--ln);border-radius:5px;padding:0 6px;margin:3px 4px 0 0;color:var(--mut)}
 .tag.big{font-size:15px;padding:4px 9px;margin:0;color:var(--tx)}
 .card{display:flex;background:var(--card);border-radius:10px;margin-bottom:8px;align-items:stretch}
