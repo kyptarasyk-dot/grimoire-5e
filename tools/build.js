@@ -122,6 +122,17 @@ for (const s of out) {
 }
 if (Object.keys(tr).length) throw Error('зайві описи: ' + Object.keys(tr));
 fs.writeFileSync(path.join(__dirname, '..', 'app', 'desc_en.js'), '// Згенеровано tools/build.js. SRD 5.1, CC-BY 4.0.\nconst EN=' + JSON.stringify(en) + ';\n');
+// Магічні предмети: назви й описи в items_uk/*.txt, англійські назви зі SRD
+const items = [], miEn = Object.fromEntries(rd('MagicItems').filter(x => !x.variant).map(x => [x.index, x.name])), ALLK = 'ba br cl dr fi mo pa ra ro so wa wi'.split(' ');
+for (const f of fs.readdirSync(path.join(__dirname, 'items_uk'))) for (const l of fs.readFileSync(path.join(__dirname, 'items_uk', f), 'utf8').trim().split(/\r?\n/)) {
+  if (l[0] === '#') continue;
+  const [id, name, type, rar, att, who, d, v] = l.split('|'); if (!miEn[id] || !d) throw Error('предмет: ' + l.slice(0, 60));
+  const [open, secret] = d.split('¶!'), ac = att.split(' ').filter(x => ALLK.includes(x));
+  items.push({ id, uk: name, en: miEn[id], type, rar: rar.split(' '), need: att === '0' ? 0 : att === 'дварф' ? att : 1, att: ac, who: who.split(' '), d: link(open), secret: secret && link(secret),
+    vars: v ? v.split(';').map(x => x.split('=')) : [], sp: [...new Set([...d.matchAll(/\{([\w-]+)\}/g)].map(m => m[1]))] });
+  delete miEn[id];
+}
+if (Object.keys(miEn).length) throw Error('немає предметів: ' + Object.keys(miEn));
 const cls = {};
 for (const c of classes) {
   const ch = c.proficiency_choices.find(p => JSON.stringify(p).includes('"skill-'));
@@ -147,7 +158,7 @@ for (const k in sub) for (const [i] of sub[k].spells) if (!ids.has(i)) throw Err
 for (const r of Object.values(PM.RACES)) for (const [i] of r.spells) if (!ids.has(i)) throw Error('раса: немає спелу ' + i);
 fs.writeFileSync(path.join(__dirname, '..', 'app', 'data.js'),
   '// Згенеровано tools/build.js. Не редагуй вручну.\nconst SRD=' + JSON.stringify({ spells: out, cls, sub, races: PM.RACES, bgs: PM.BGS, opts: PM.OPTS, feats: PM.FEATS, ref: PM.REF,
-    weapons: PW.weapons(PM.REF), armor: PW.armor(PM.REF), prof: PW.PROF, sprof: PW.SPROF, rprof: PW.RPROF }) + ';\n');
+    weapons: PW.weapons(PM.REF), armor: PW.armor(PM.REF), prof: PW.PROF, sprof: PW.SPROF, rprof: PW.RPROF, items }) + ';\n');
 console.log(Object.keys(sub).length, 'підкласів,', Object.keys(PM.RACES).length, 'рас,', Object.keys(PM.BGS).length, 'передісторій,', PM.FEATS.length, 'рис,', Object.entries(PM.OPTS).map(([k, o]) => k + ' ' + o.l.length).join(', '));
 console.log(out.length, 'спелів,', out.filter(s => s.dmg).length, 'з дамагом');
 for (const c in cls) if (cls[c].lv) console.log(c, cls[c].ability, 'L5', JSON.stringify(cls[c].lv[4]), 'L20', JSON.stringify(cls[c].lv[19]));

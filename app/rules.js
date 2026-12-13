@@ -23,7 +23,7 @@ const KEY = 'grimoire5e.v1';
 const int = (v, lo, hi, d) => { v = parseInt(v, 10); return isNaN(v) ? d : Math.min(hi, Math.max(lo, v)); };
 const fixSit = s => [...new Set(s.replace(/[DWR]/g, 'O'))].filter(c => SIT[c]).join(''); // старі мітки «підземелля, подорож, привал»
 const blankF = () => ({ q: '', cls: '', sub: '', lvl: [], src: [], school: [], tags: [], sit: [], dt: [], time: [], misc: [], save: [], sort: 'name', slot: 0, all: false });
-const blankDb = () => ({ chars: [], folders: [], custom: [], wcustom: [], ov: {}, dark: matchMedia('(prefers-color-scheme:dark)').matches, f: blankF() });
+const blankDb = () => ({ chars: [], folders: [], custom: [], wcustom: [], ov: {}, loot: typeof fixLoot === 'function' ? fixLoot() : null, dark: matchMedia('(prefers-color-scheme:dark)').matches, f: blankF() });
 
 /* Приводить збережені чи імпортовані дані до правильної форми */
 function clean(x) {
@@ -37,6 +37,7 @@ function clean(x) {
   f.sort = pick(f.sort, SORT, 'name'); f.sit = [...fixSit(f.sit.join(''))];
   return {
     dark: typeof x.dark === 'boolean' ? x.dark : b.dark, f,
+    loot: typeof fixLoot === 'function' ? fixLoot(x.loot) : x.loot, // loot.js вантажиться пізніше й перевірить сам
     chars: arr(x.chars).filter(c => c && c.id).map(c => ({
       id: str(c.id), name: str(c.name) || 'Без імені', cls: pick(c.cls, CLS, 'wizard'), sub: str(c.sub), subName: str(c.subName),
       land: pick(c.land, LAND, 'forest'), level: int(c.level, 1, 20, 1),
