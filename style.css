@@ -233,3 +233,13 @@ h2>.re{flex:none}
 .tabs .bang{position:absolute;top:-5px;right:-1px;width:18px;height:18px;margin:0;font-size:13px;line-height:18px}
 .todo{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:8px 12px;background:var(--in);border:1px solid #d97a12;border-radius:10px;color:var(--tx);text-decoration:none;font-size:15px;line-height:1.35}
 .todo .bang,p>.bang:first-child{margin:0 5px 0 0}
+.tabs button.shy{flex:0 0 auto;padding:4px 10px;font-size:12.5px;font-weight:400;color:var(--mut)}
+.tabs button.shy.on{color:var(--acT)}
+.joke{margin:-4px 4px 12px 14px;color:var(--mut);font-size:14.5px;font-style:italic}
+.shh{display:block;width:max-content;margin:26px auto 4px;padding:10px;color:var(--mut);opacity:.55;font-size:12px;text-decoration:none}
+.vault{text-align:center}
+.vault .lock{font-size:54px;line-height:1.2}
+.vault .cnt2{margin:0;font:700 60px/1.1 Georgia,serif;color:var(--ac)}
+.vault .say2{font-weight:600}
+.gone{opacity:.55}
+ol{margin:6px 0;padding-left:24px}
