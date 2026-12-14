@@ -93,7 +93,7 @@ td,th{border:1px solid var(--ln);padding:4px 8px;text-align:left}
 .pickrow small{display:block;color:var(--mut);font-size:13.5px}
 .pickrow.on{border-color:var(--ac);box-shadow:inset 4px 0 var(--ac)}
 .pickrow.on b::after{content:" ✓";color:var(--ac)}
-.abs{display:grid;grid-template-columns:minmax(84px,1.2fr) minmax(76px,1.2fr) 36px 46px minmax(74px,1fr);gap:8px 6px;align-items:center;font-size:15px}
+.abs{display:grid;grid-template-columns:minmax(78px,1.2fr) minmax(80px,1.2fr) 26px 44px minmax(60px,1fr);gap:8px 4px;align-items:center;font-size:15px}
 .abs small{color:var(--mut);font-size:12.5px;font-weight:400}
 .abs b{font-weight:600}
 .abs input,.abs select{padding:8px 6px}
@@ -259,3 +259,44 @@ ol{margin:6px 0;padding-left:24px}
 .vault .say2{min-height:46px;display:flex;align-items:center;justify-content:center}
 .vault .lock{font-size:30px}
 .vault .cnt2{font-size:40px}
+body:has(dialog[open]){overflow:hidden}
+#guide{box-sizing:border-box;width:100%;max-width:560px;max-height:88dvh;margin:auto auto 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));border:0;border-top:4px solid var(--ac);border-radius:18px 18px 0 0;background:var(--bg);color:var(--tx);overflow:hidden auto;overscroll-behavior:contain}
+#guide[open]{animation:gup .32s cubic-bezier(.2,.9,.3,1.15)}
+#guide::backdrop{background:#0009}
+#guide h2{margin:4px 0 8px}
+#guide h3{margin:14px 0 6px}
+.gx{position:absolute;top:2px;right:4px;width:44px;height:44px;border:0;background:none;color:var(--mut);font-size:28px;line-height:1}
+.gtop{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;text-align:center}
+.gtop .btn{font-size:26px;padding:0;align-self:end}
+.gin>.mut:first-child{margin:0 44px 0 0}
+.gico{display:block;font-size:52px;line-height:1.15;animation:gjump .55s .12s both}
+.gwho{margin:4px 0 8px;text-align:center;font-weight:600}
+.gmid{text-align:center;margin:0}
+.gab{display:flex;gap:12px;align-items:flex-start;margin:8px 0;padding:10px 12px;border-left:5px solid var(--ac);border-radius:10px;background:var(--card);line-height:1.4}
+.gab>span{font-size:26px;line-height:1.2}
+.gpm{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gpm p{margin:4px 0;font-size:14.5px}
+.gpm b{color:var(--ac);font-size:18px}
+.gact{position:sticky;bottom:-16px;display:flex;gap:8px;margin:12px -16px -16px;padding:10px 16px 16px;background:var(--bg)}
+.gact .btn{flex:1}
+.gans{margin:10px 0}
+.gdots{display:flex;gap:6px;margin:8px 0 14px}
+.gdots i{flex:1;height:5px;border-radius:3px;background:var(--card)}
+.gdots .on{background:var(--ac)}
+.gres{display:flex;gap:12px;align-items:center}
+.gres .gico{font-size:32px;animation:none}
+.gres.first{border:2px solid var(--ac)}
+.gres.first .gico{font-size:50px}
+.gbars{display:grid;grid-template-columns:auto 1fr 28px;gap:12px 10px;align-items:center;margin:14px 0}
+.gbars i{height:16px;width:var(--w);border-radius:8px;background:var(--ac);transform-origin:left;animation:ggrow .5s calc(var(--i)*90ms) both}
+.gask{margin:0 0 10px}
+.abq{min-height:44px;padding:2px 0;border:0;background:none;text-align:left;line-height:1.2}
+.abq b{border-bottom:1px dotted var(--mut)}
+.abq small{display:block;margin-top:2px}
+.abq .top{color:var(--ac);font-weight:600}
+.pop{animation:gpop .38s calc(var(--i)*80ms + 80ms) both}
+@keyframes gup{from{transform:translateY(100%)}}
+@keyframes gpop{from{opacity:0;transform:translateY(18px) scale(.96)}}
+@keyframes gjump{0%{transform:scale(.3) rotate(-25deg);opacity:0}60%{transform:scale(1.2) rotate(8deg);opacity:1}}
+@keyframes ggrow{from{transform:scaleX(0)}}
+@media(prefers-reduced-motion:reduce){#guide,#guide *{animation:none!important}}
