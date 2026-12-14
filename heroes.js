@@ -29,7 +29,7 @@ const HERO = [
   { n: 'Марко Щит', c: 'fighter', s: 'champion', r: 'human', b: 'soldier', rl: 'tank hit', w: 'longsword light-crossbow', a: 'h', sh: 1, st: ['Оборона', 'Дуель'], t: 'Найпростіший герой: стій і бий', look: 'Широкі плечі, коротка стрижка, щит із вм\'ятинами, і кожна має історію.', play: 'Підійди та вдар. Поранений — «Друге дихання». З 2 рівня «Сплеск дій» для вирішального ходу.', me: 'Спокійний, надійний, не любить промов.', want: 'Заробити на млин і більше не воювати.', sec: 'Дезертир, його шукає власна армія.', say: 'Станьте за мною.' },
   { n: 'Сойка Влучна', c: 'fighter', s: 'battlemaster', r: 'wood-elf', b: 'outlander', rl: 'shot stealth', ab: 'dex con wis str cha int', w: 'longbow shortsword', a: 'l', st: ['Стрільба'], man: ['Точна атака', 'Відволікальний удар', 'Обеззброювальна атака', 'Загрозлива атака', 'Вправні рухи', 'Маневрена атака', 'Підсічка', 'Відштовхувальна атака', 'Удар командира'], t: 'Лучниця, яка рахує кожну стрілу', look: 'Засмагла ельфійка, перо за вухом, погляд крізь тебе.', play: 'Тримайся далеко та стріляй. З 3 рівня додавай прийоми, щоб збивати ворогів з пантелику.', me: 'Небагатослівна. Сперечається лише про вітер.', want: 'Виграти турнір, на якому засудили її брата.', sec: 'Стріла, що вбила графа, була її.', say: 'Не рухайся. Я не тобі, я яблуку.' },
   { n: 'Дартан Клятий', c: 'fighter', s: 'battlemaster', r: 'half-elf', b: 'noble', rl: 'hit talk', ab: 'dex con cha str wis int', rch: 'dex con', w: 'rapier hand-crossbow', a: 'l', sh: 1, st: ['Дуель'], man: ['Відповідь', 'Парирування', 'Обманний випад', 'Випад', 'Точна атака', 'Провокаційна атака', 'Загрозлива атака', 'Згуртування', 'Вправні рухи'], t: 'Дуелянт із боргами й гарними манерами', look: 'Напахчені рукавички, тонка шпага, дірка в чоботі.', play: 'Викликай ворога один на один. Промахнувся по тобі — відповідай реакцією.', me: 'Чемний до образливого.', want: 'Повернути родинний маєток.', sec: 'Програв його сам, а всім каже, що вкрали.', say: 'Дозвольте вас заколоти.' },
-  { n: 'Рунгар Сталева Іскра', c: 'fighter', s: 'eldritchknight', r: 'mountain-dwarf', b: 'guild-artisan', rl: 'tank hit magic', ab: 'str con int dex wis cha', w: 'warhammer handaxe', a: 'h', sh: 1, st: ['Оборона', 'Захист'], sp: 'booming-blade fire-bolt shocking-grasp', seq: 'find-familiar shield magic-missile thunderwave scorching-ray misty-step shatter darkness haste fireball counterspell fire-shield greater-invisibility', t: 'Коваль, який кує закляття просто в бою', look: 'Обпалені брови, на щиті світяться руни.', play: 'Молот і щит як у звичайного воїна. З 3 рівня «Щит» реакцією, коли влучають.', me: 'Перфекціоніст. Точить чужі мечі без дозволу.', want: 'Викувати зброю, яку не зламає дракон.', sec: 'Його найкращий меч дістався вбивці.', say: 'Хто тобі робив цей обладунок? Ворог?' },
+  { n: 'Рунгар Сталева Іскра', c: 'fighter', s: 'eldritchknight', r: 'mountain-dwarf', b: 'guild-artisan', rl: 'tank hit magic', ab: 'str con int dex wis cha', w: 'warhammer handaxe', a: 'h', sh: 1, st: ['Оборона', 'Захист'], sp: 'fire-bolt shocking-grasp blade-ward', seq: 'find-familiar shield magic-missile thunderwave scorching-ray misty-step shatter darkness haste fireball counterspell fire-shield greater-invisibility', t: 'Коваль, який кує закляття просто в бою', look: 'Обпалені брови, на щиті світяться руни.', play: 'Молот і щит як у звичайного воїна. З 3 рівня «Щит» реакцією, коли влучають.', me: 'Перфекціоніст. Точить чужі мечі без дозволу.', want: 'Викувати зброю, яку не зламає дракон.', sec: 'Його найкращий меч дістався вбивці.', say: 'Хто тобі робив цей обладунок? Ворог?' },
   { n: 'Халка Дробикістка', c: 'fighter', s: 'champion', r: 'half-orc', b: 'entertainer', rl: 'hit', w: 'greatsword javelin', a: 'h', st: ['Бій великою зброєю', 'Оборона'], t: 'Зірка арени на пенсії', look: 'Золотий зуб, блискучий пояс чемпіонки, уклін після удару.', play: 'Бий дворучним мечем. З 3 рівня критичний удар випадає частіше, і це твоя мить слави.', me: 'Обожнює публіку, навіть якщо це кози.', want: 'Провести останній бій так, щоб запам\'ятали.', sec: 'Свій головний титул виграла в підкупленому бою.', say: 'А тепер на біс!' },
   // Монах
   { n: 'Сестра Тиша', c: 'monk', s: 'open-hand', r: 'wood-elf', b: 'hermit', rl: 'hit trick', w: 'quarterstaff dart', t: 'Черниця з обітницею майже мовчання', look: 'Поголена голова, спокійні очі, босі ноги.', play: 'Удар палицею, потім кулаком бонусною дією. З 3 рівня збивай і відштовхуй.', me: 'Говорить п\'ять слів на день і витрачає їх влучно.', want: 'Знайти вчителя, який зник посеред медитації.', sec: 'Останні його слова були про неї, і були недобрі.', say: 'Ні.' },
@@ -47,7 +47,7 @@ const HERO = [
   // Розбійник
   { n: 'Лис Мартин', c: 'rogue', s: 'thief', r: 'lightfoot', b: 'criminal', rl: 'stealth talk', w: 'shortsword shortbow dagger', a: 'l', t: 'Злодій, що краде лише в багатих. Переважно', look: 'Рудий, метушливий, рукавички без пальців.', play: 'Сховайся бонусною дією і бий із засідки. Коли поряд друг, твій удар удвічі болючіший.', me: 'Торгується навіть під час погоні.', want: 'Обікрасти найбезпечнішу скарбницю світу.', sec: 'План тієї скарбниці малював його брат, і брат досі там.', say: 'Двері були відчинені. Тепер точно.' },
   { n: 'Пані Морель', c: 'rogue', s: 'assassin', r: 'half-elf', b: 'charlatan', rch: 'dex con', ab: 'dex cha con wis int str', rl: 'stealth talk hit', w: 'rapier hand-crossbow dagger', a: 'l', t: 'Вдова семи чоловіків', look: 'Чорна вуаль, чорне мереживо, чорна сумочка з флаконами.', play: 'Нападай першою: з 3 рівня заскочений ворог отримує критичний удар.', me: 'Бездоганно ввічлива. Пам\'ятає всі дні народження.', want: 'Дізнатися, хто насправді вбив її першого чоловіка.', sec: 'Решту шістьох — вона.', say: 'Співчуваю вашій втраті. Завчасно.' },
-  { n: 'Фокус', c: 'rogue', s: 'trickster', r: 'high-elf', b: 'entertainer', ab: 'dex int con cha wis str', rl: 'stealth trick', w: 'rapier shortbow dagger', a: 'l', sp: 'green-flame-blade minor-illusion message', seq: 'find-familiar disguise-self sleep silent-image phantasmal-force invisibility mirror-image suggestion hypnotic-pattern fireball major-image greater-invisibility dimension-door', t: 'Ілюзіоніст, якого вигнали з академії', look: 'Циліндр, плащ із зірками, карти сиплються з рукавів.', play: 'Звичайний розбійник, а з 3 рівня ще й невидима рука, яка краде за тебе.', me: 'Кожну розмову закінчує фокусом.', want: 'Вразити комісію, що його вигнала.', sec: 'Одного глядача він справді зник, і не знає куди.', say: 'Оберіть карту. Будь-яку. Не цю.' },
+  { n: 'Фокус', c: 'rogue', s: 'trickster', r: 'high-elf', b: 'entertainer', ab: 'dex int con cha wis str', rl: 'stealth trick', w: 'rapier shortbow dagger', a: 'l', sp: 'minor-illusion message prestidigitation', seq: 'find-familiar disguise-self sleep silent-image phantasmal-force invisibility mirror-image suggestion hypnotic-pattern fireball major-image greater-invisibility dimension-door', t: 'Ілюзіоніст, якого вигнали з академії', look: 'Циліндр, плащ із зірками, карти сиплються з рукавів.', play: 'Звичайний розбійник, а з 3 рівня ще й невидима рука, яка краде за тебе.', me: 'Кожну розмову закінчує фокусом.', want: 'Вразити комісію, що його вигнала.', sec: 'Одного глядача він справді зник, і не знає куди.', say: 'Оберіть карту. Будь-яку. Не цю.' },
   { n: 'Ґвинтик', c: 'rogue', s: 'thief', r: 'rock-gnome', b: 'guild-artisan', ab: 'dex int con wis cha str', rl: 'stealth know', w: 'shortsword hand-crossbow dagger', a: 'l', t: 'Гномка, для якої пастки — це пазли', look: 'Збільшувальне скло на лобі, пояс інструментів, відсутня брова.', play: 'Стріляй з укриття, а замки й механізми залиш собі.', me: 'Розбирає речі, щоб зрозуміти, і не завжди складає.', want: 'Відчинити двері, які не відчинив її дідусь.', sec: 'Двері інколи стукають зсередини.', say: 'Ой, то була важлива деталь.' },
   // Чародій
   { n: 'Світозар Полум\'яний', c: 'sorcerer', s: 'draconic', r: 'dragonborn', b: 'noble', rl: 'magic talk', w: 'light-crossbow dagger', sp: 'fire-bolt burning-hands chromatic-orb scorching-ray fireball wall-of-fire', meta: ['Подвоєний спел', 'Обережний спел', 'Посилений спел', 'Прискорений спел'], t: 'Кров червоного дракона й графські манери', look: 'Червона луска, шовковий шарф, дим із ніздрів, коли сердитий.', play: 'Пали. «Вогняний снаряд» щоходу, а великі спели — на натовп.', me: 'Пихатий, та щедрий.', want: 'Дізнатися, який саме дракон його предок.', sec: 'Дракон уже написав йому листа.', say: 'Тут холодно. Виправлю.' },
@@ -169,8 +169,9 @@ const SEC = {
 const SOFT = new Set('hex hunters-mark armor-of-agathys alter-self dream spike-growth bestow-curse glyph-of-warding fire-shield faithful-hound symbol forbiddance control-water feeblemind divine-favor crusaders-mantle elemental-weapon wind-wall spirit-shroud summon-aberration summon-beast summon-celestial summon-construct summon-elemental summon-fey summon-fiend summon-shadowspawn summon-undead'.split(' '));
 const isAtk = s => !!s.lvl && !!s.dmg && !SOFT.has(s.id);
 /* Готові групи: назва, для чого, номери за іменами */
-/* Спели з «Казана Таші» для героїв із тієї ж книги: стають на початок улюблених */
+/* Спели з «Казана Таші» для героїв із тієї ж книги: стають на початок улюблених, але лише у варіанті «З Ташею» */
 const TSP = {
+  'Рунгар Сталева Іскра': 'booming-blade', 'Фокус': 'green-flame-blade',
   'Кузьма Іржавий': 'green-flame-blade tashas-caustic-brew summon-construct', 'Леді Шестерня': 'lightning-lure intellect-fortress summon-construct', 'Бум-Бум Тиша': 'sword-burst tashas-caustic-brew summon-construct', 'Тітка Колба': 'tashas-caustic-brew intellect-fortress',
   'Мотря Піснетворка': 'intellect-fortress dream-of-the-blue-veil', 'Северин Золотоуст': 'intellect-fortress dream-of-the-blue-veil',
   'Суддя Варга': 'spirit-shroud summon-celestial', 'Брат Обійм': 'summon-celestial', 'Зоряна Сутінь': 'spirit-shroud summon-celestial', 'Могильник Тлін': 'spirit-shroud',
@@ -205,9 +206,9 @@ const BAND = [
 ];
 
 /* ---------- Складання героя під рівень ---------- */
-function learn(c, H) {
-  const auto = new Set(autoS(c)), cls = listCls(c), ids = t => (t || '').split(' ').map(getS).filter(Boolean), theme = ids(H.sp), tce = ids(TSP[H.n]); theme.splice(1, 0, ...tce); if (H.s === 'bladesinging') theme.unshift(...tce);
-  const free = s => onList(c, s) && !auto.has(s.id) && !c.spells[s.id], uniq = a => [...new Set(a)].filter(free);
+function learn(c, H, tsp) {
+  const auto = new Set(autoS(c)), cls = listCls(c), ids = t => (t || '').split(' ').map(getS).filter(Boolean), theme = ids(H.sp), tce = tsp ? ids(TSP[H.n]) : []; theme.splice(1, 0, ...tce); if (H.s === 'bladesinging') theme.unshift(...tce);
+  const free = s => (tsp || s.src !== 'TCE') && onList(c, s) && !auto.has(s.id) && !c.spells[s.id], uniq = a => [...new Set(a)].filter(free);
   const fun = l => uniq([...theme.filter(s => s.lvl === l), ...ids(FUN[cls]?.[l]), ...SRD.spells.filter(s => s.lvl === l)]).filter(s => !isAtk(s));
   const atk = l => uniq([...theme.filter(s => s.lvl === l), ...ids(ATK[cls]?.[l - 1])]).filter(isAtk);
   const best = (f, top) => { for (let l = top; l; l--) { const s = f(l)[0]; if (s) return s; } };
@@ -261,7 +262,7 @@ function wear(c, H) {
   c.armor = L.find(id => { const A = SRD.armor.find(x => x.id === id); return !A.str || abF(c, 'str') >= A.str || /dwarf/.test(c.race); }) || '';
   c.shield = !!H.sh && l >= H.sh;
 }
-function pregen(H, level) {
+function pregen(H, level, tsp = false) { // tsp: варіант зі спелами «Казана Таші»
   const c = clean({ chars: [{ id: uid(), name: H.n, cls: H.c, sub: H.s, land: H.land, level, method: 'std', race: H.r, bg: H.b, rch: (H.rch || '').split(' ').filter(Boolean), feats: H.ft }] }).chars[0];
   const order = (H.ab || SRD.cls[H.c].best[0].join(' ')).split(' ');
   order.forEach((a, i) => c.ab[a] = STD[i]);
@@ -271,7 +272,7 @@ function pregen(H, level) {
   const au = autoSk(c), pool = [...SRD.cls[H.c].best[1], ...SRD.cls[H.c].skills].filter((k, i, A) => A.indexOf(k) === i && !au.includes(k));
   c.skills = pool.slice(0, SRD.cls[H.c].skillN);
   for (const k of ['perception', 'persuasion', 'insight', 'stealth', 'investigation', 'arcana', 'history', 'survival', 'deception', 'athletics', 'acrobatics', 'medicine']) if (c.skills.length < skillMax(c) && !au.includes(k) && !c.skills.includes(k)) c.skills.push(k);
-  learn(c, H);
+  learn(c, H, tsp && !!TSP[H.n]);
   if (H.r === 'high-elf') { const s = ['light', 'mage-hand', 'prestidigitation', 'message'].find(i => !c.spells[i]); c.spells[s] = { prep: false, free: true }; }
   c.note = `${H.t}.\n\nВигляд: ${H.look}\nХарактер: ${H.me}\nМета: ${H.want}\nТаємниця: ${H.sec}\nФраза: «${H.say}»\n\nЯк грати: ${H.play}`;
   return c;
@@ -280,21 +281,24 @@ const hId = H => HERO.indexOf(H), hBy = n => HERO.find(h => h.n === n);
 const hDiff = H => ['battlemaster', 'eldritchknight', 'trickster', 'elements', 'runeknight', 'psiwarrior', 'wildfire', 'soulknife'].includes(H.s) ? Math.min(3, NC[H.c].diff + 1) : NC[H.c].diff;
 
 /* ---------- Екрани ---------- */
-let hf = { src: '', kind: '', role: '', diff: '', cls: '' }, hlv = 1;
+let hf = { src: '', kind: '', role: '', diff: '', cls: '' }, hlv = 1, htc = false;
 const lvSel = () => `<label class="srt"><span>Рівень</span><select data-i="hlv">${opts(Object.fromEntries(range(1, 20).map(n => [n, n])), hlv)}</select></label>`;
+const tceOf = (H, l) => { const c = pregen(H, l, true), a = autoS(c); return Object.keys(c.spells).filter(i => !a.includes(i)).map(getS).filter(s => s.src === 'TCE'); };
+const tceT = H => { const L = tceOf(H, hlv); if (L.length) return `Із Таші ${htc ? 'взято' : 'було б'}: ${L.map(s => E(s.uk)).join(', ')}.`; const l = range(hlv + 1, 20).find(l => tceOf(H, l).length); return `На цьому рівні варіанти однакові${l ? `, спели з Таші з'являться з ${l}-го` : ''}.`; };
+const tceSel = H => `<h3 style="margin-top:12px">Спели</h3><div class="tabs" role="tablist">${[['', 'Базові'], ['1', 'З Ташею']].map(([k, t]) => `<button role="tab" aria-selected="${htc === !!k}" class="${htc === !!k ? 'on' : ''}" data-a="htce" data-v="${k}">${t}</button>`).join('')}</div><p class="mut">${H ? tceT(H) : htc ? 'Частина спелів буде з «Казана Таші».' : 'Вибрані спели лише з Книги гравця.'}</p>`;
 const heroCard = H => `<a class="pickrow" href="#/heroes/${hId(H)}"><b>${E(H.n)}</b>${bk(SRD.sub[H.s].src)}<small><b>${HKIND[kindOf(H)]}</b> · ${CLS[H.c]} · ${SRD.races[H.r].uk.toLowerCase()} · ${DIFF[hDiff(H)].toLowerCase()}</small><span class="ht">${E(H.t)}</span></a>`;
 const HEROV = {
   heroes(id, sub) {
     if (id === 'band') {
       const B = BAND[sub]; if (!B) return go('#/heroes');
       head(B[0], 1);
-      $('#main').innerHTML = `<p>${B[1]}.</p>${lvSel()}<div style="margin:10px 0">${B[2].split(';').map(n => heroCard(hBy(n))).join('')}</div><button class="btn p w" data-a="hband" data-v="${sub}">Взяти всіх собі</button><p class="mut">Герої з'являться в «Героях». Кожного можна змінити.</p>`;
+      $('#main').innerHTML = `<p>${B[1]}.</p>${lvSel()}${B[2].split(';').some(n => TSP[n]) ? tceSel() : ''}<div style="margin:10px 0">${B[2].split(';').map(n => heroCard(hBy(n))).join('')}</div><button class="btn p w" data-a="hband" data-v="${sub}">Взяти всіх собі</button><p class="mut">Герої з'являться в «Героях». Кожного можна змінити.</p>`;
       return;
     }
     const H = id !== undefined && HERO[id];
     if (H) {
-      const c = pregen(H, hlv); head(H.n, 1);
-      $('#main').innerHTML = `<section><h2>${E(H.t)}</h2><p>${CLS[H.c]}, ${SRD.races[H.r].uk.toLowerCase()}. ${SRD.sub[H.s].src ? `${bk(SRD.sub[H.s].src)} ` : ''}${E(H.look)}</p><p><i>«${E(H.say)}»</i></p><div class="chips" style="margin-bottom:10px"><span class="tag big">${HKIND[kindOf(H)]}</span><span class="tag big">Складність: ${DIFF[hDiff(H)].toLowerCase()}</span>${H.rl.split(' ').map(r => `<span class="tag big">${ROLE[r]}</span>`).join('')}</div>${lvSel()}<button class="btn p w" style="margin-top:10px" data-a="htake" data-v="${id}">Взяти собі</button></section>`
+      const c = pregen(H, hlv, htc); head(H.n, 1);
+      $('#main').innerHTML = `<section><h2>${E(H.t)}</h2><p>${CLS[H.c]}, ${SRD.races[H.r].uk.toLowerCase()}. ${SRD.sub[H.s].src ? `${bk(SRD.sub[H.s].src)} ` : ''}${E(H.look)}</p><p><i>«${E(H.say)}»</i></p><div class="chips" style="margin-bottom:10px"><span class="tag big">${HKIND[kindOf(H)]}</span><span class="tag big">Складність: ${DIFF[hDiff(H)].toLowerCase()}</span>${H.rl.split(' ').map(r => `<span class="tag big">${ROLE[r]}</span>`).join('')}</div>${lvSel()}${TSP[H.n] ? tceSel(H) : ''}<button class="btn p w" style="margin-top:10px" data-a="htake" data-v="${id}">Взяти собі</button></section>`
         + sec('Як грати', `<p><b>${HKIND[kindOf(H)]}.</b> ${helpT(H) ? 'У бою шкоди мало. Твоя сила в тому, що ' + E(helpT(H)) : KINDT[kindOf(H)]}</p><p style="margin:0">${E(H.play)}</p>`)
         + sec('Хто це', `<p><b>Характер.</b> ${E(H.me)}</p><p><b>Мета.</b> ${E(H.want)}</p><details class="dm-only"><summary>Таємниця: лише для гравця й Майстра</summary><p>${E(H.sec)}</p></details>`)
         + heroSum(c) + `<button class="btn p w" data-a="htake" data-v="${id}">Взяти собі</button>`;
@@ -308,6 +312,7 @@ const HEROV = {
 const hset = (k, v) => { hf[k] = hf[k] === v ? '' : v; render(1); };
 const HEROA = {
   hkind: v => hset('kind', v), hrole: v => hset('role', v), hdiff: v => hset('diff', v), hcls: v => hset('cls', v), hsrc: v => hset('src', v), hclr() { hf = { src: '', kind: '', role: '', diff: '', cls: '' }; render(1); },
-  htake(i) { const c = pregen(HERO[i], hlv); db.chars.push(c); ctab = 'fight'; save(); toast('Додано: ' + c.name); go('#/char/' + c.id); },
-  hband(i) { const L = BAND[i][2].split(';').map(n => pregen(hBy(n), hlv)); db.chars.push(...L); save(); toast(`Додано героїв: ${L.length}`); go('#/chars'); }
+  htce(v) { htc = !!v; render(1); },
+  htake(i) { const c = pregen(HERO[i], hlv, htc); db.chars.push(c); ctab = 'fight'; save(); toast('Додано: ' + c.name); go('#/char/' + c.id); },
+  hband(i) { const L = BAND[i][2].split(';').map(n => pregen(hBy(n), hlv, htc)); db.chars.push(...L); save(); toast(`Додано героїв: ${L.length}`); go('#/chars'); }
 };
