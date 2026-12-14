@@ -243,3 +243,19 @@ h2>.re{flex:none}
 .vault .say2{font-weight:600}
 .gone{opacity:.55}
 ol{margin:6px 0;padding-left:24px}
+.pins{display:flex;justify-content:center;gap:10px;margin:8px 0 12px}
+.pins span{width:50px;height:56px;border:2px solid var(--ln);border-radius:10px;background:var(--in);font:700 30px/52px Georgia,serif;font-variant-numeric:lining-nums}
+.pins .cur{border-color:var(--ac)}
+.bad2{animation:shk .35s}
+.bad2 span{border-color:var(--bad)}
+@keyframes shk{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-5px)}}
+@media(prefers-reduced-motion:reduce){.bad2{animation:none}}
+.keys{display:grid;grid-template-columns:repeat(3,72px);justify-content:center;gap:8px;margin:0}
+.keys button{height:54px;border:1px solid var(--ln);border-radius:14px;background:var(--in);color:var(--tx);font:600 24px system-ui,sans-serif;cursor:pointer;touch-action:manipulation;user-select:none}
+.keys button:active{background:var(--ac);color:var(--acT)}
+.vault .lock{font-size:40px}
+.vault .cnt2{font-size:46px;font-variant-numeric:lining-nums}
+.vault p{margin:4px 0}
+.vault .say2{min-height:46px;display:flex;align-items:center;justify-content:center}
+.vault .lock{font-size:30px}
+.vault .cnt2{font-size:40px}
