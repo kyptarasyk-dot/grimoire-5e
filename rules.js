@@ -255,3 +255,18 @@ const optGroups = ch => Object.entries(SRD.opts).map(([k, o]) => {
   for (const [cls, sub, by] of o.who) if (cls === ch.cls && (!sub || sub === ch.sub)) for (const l in by) if (+l <= ch.level) n = Math.max(n, by[l]);
   return { k, n, o };
 }).filter(g => g.n);
+/* Що персонаж ще не вибрав: [куди вести, що саме, скільки]. Куди: вкладка або edit */
+function todo(c) {
+  const T = [], put = (w, t, n = 1) => { if (n > 0) T.push([w, t, n]); }, R = raceOf(c), own = c.skills.filter(k => !autoSk(c).includes(k)).length;
+  if (!R) put('edit', 'раса'); else if (R.any) put('edit', 'бонус раси', R.any - (c.rch?.length || 0));
+  if (!SRD.bgs[c.bg]) put('edit', 'передісторія');
+  if (c.level >= subLvl(c.cls) && !c.sub) put('edit', 'підклас');
+  if (c.sub === 'land' && !c.land) put('edit', 'місцевість');
+  put('edit', 'підвищення характеристик', asiMax(c) - asiUsed(c));
+  const book = limits(c).find(l => l.soft);
+  for (const l of limits(c)) put('spells', l.t.toLowerCase(), (book && l.t === 'Підготовлені' ? Math.min(l.max, book.have) : l.max) - l.have);
+  for (const g of optGroups(c)) put('feat', g.o.uk.toLowerCase(), Math.min(g.n, g.o.l.filter(o => !o[2] || o[2] <= c.level).length) - c.opts[g.k].length);
+  if (c.race === 'human-variant') put('feat', 'риса', 1 - c.feats.length);
+  put('main', 'навички', skillMax(c) - own);
+  return T;
+}
