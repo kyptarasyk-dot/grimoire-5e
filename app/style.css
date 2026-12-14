@@ -300,3 +300,21 @@ body:has(dialog[open]){overflow:hidden}
 @keyframes gjump{0%{transform:scale(.3) rotate(-25deg);opacity:0}60%{transform:scale(1.2) rotate(8deg);opacity:1}}
 @keyframes ggrow{from{transform:scaleX(0)}}
 @media(prefers-reduced-motion:reduce){#guide,#guide *{animation:none!important}}
+.mkbtn{display:flex;align-items:center;gap:14px;margin:0 0 12px;padding:12px 16px;border-radius:14px;background:var(--ac);color:var(--acT);text-decoration:none}
+.mkbtn>span:first-child{font-size:36px;line-height:1}
+.mkbtn b{display:block;font:700 20px/1.2 Georgia,serif}
+.mkbtn small{font-size:14px}
+.mbar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 12px;padding:0;list-style:none;font-size:13px;color:var(--mut);text-align:center}
+.mbar li{padding-top:5px;border-top:5px solid var(--card)}
+.mbar .ok,.mbar .on{border-color:var(--ac)}
+.mbar .on{color:var(--tx);font-weight:700}
+.mres{text-align:left}
+.mres>h2{text-align:center;margin:2px 0 4px}
+.mres>.gico{text-align:center}
+.mres>.mut:first-child{text-align:center;margin:0}
+.mres .gab{background:var(--in)}
+.fit{color:var(--ac)}
+.terms{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 4px;font-size:14px;color:var(--mut)}
+.terms button{min-height:36px;padding:4px 10px;border:1px dashed var(--ln);border-radius:18px;background:none;color:var(--tx)}
+.gterm{font-size:17px}
+.hwarn{padding:8px 12px;border:2px solid var(--bad);border-radius:10px;color:var(--bad);font-weight:700}

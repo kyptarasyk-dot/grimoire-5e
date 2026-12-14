@@ -69,7 +69,7 @@ const GV = {
     return `<div class="gtop"><button class="btn" data-a="gstep" data-v="-1" aria-label="Попередній клас">‹</button><div><span class="gico" aria-hidden="true">${G[0]}</span><h2>${CLS[k]}</h2></div><button class="btn" data-a="gstep" data-v="1" aria-label="Наступний клас">›</button></div>
       <p class="gwho">${E(n.who)}</p><p>${E(n.play)}</p>
       <h3>Що вмієш</h3>${G.slice(1).map(([i, t, d], j) => `<div class="gab pop" style="--i:${j + 1}"><span aria-hidden="true">${i}</span><div><b>${E(t)}</b><br>${E(d)}</div></div>`).join('')}
-      <div class="gpm"><p><b>+</b> ${E(n.plus)}</p><p><b>−</b> ${E(n.minus)}</p></div>
+      <p><b>Не плутай.</b> ${E(DIFFC[k])}</p><div class="gpm"><p><b>+</b> ${E(n.plus)}</p><p><b>−</b> ${E(n.minus)}</p></div>
       <p class="mut">${DIFF[n.diff]} для новачка. Головне: ${K.best[0].slice(0, 2).map(a => AB[a].toLowerCase()).join(' і ')}. Підклас з ${subLvl(k)} рівня: ${Object.keys(subsOf(k)).map(x => SUB[x]).join(', ')}.</p>
       <details class="det"><summary><b>Усі вміння до 5 рівня</b></summary>${K.f.filter(f => f[0] <= 5).map(f => featCard(f)).join('')}</details>
       <div class="gact"><button class="btn p" data-a="${on ? 'gclose' : 'gtake'}" data-v="${k}">${on ? 'Так, це я' : 'Беру: ' + CLS[k]}</button></div>`;
@@ -96,7 +96,7 @@ const GV = {
   }
 };
 function gShow(x) {
-  if (!draft) return;
+  if (!draft && x.m !== 'term') return;
   const d = gBox(); gd = x;
   d.innerHTML = `<button class="gx" data-a="gclose" aria-label="Закрити">×</button><div class="gin">${GV[x.m]()}</div>`;
   if (!d.open) d.showModal();
