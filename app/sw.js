@@ -1,5 +1,5 @@
 // Дозволяє застосунку працювати без інтернету.
-const C = 'grimoire-20';
+const C = 'grimoire-21';
 const F = ['./', 'index.html', 'style.css', 'data.js', 'mon_data.js', 'desc_en.js', 'full_data.js', 'rules.js', 'combat.js', 'newbie.js', 'loot.js', 'heroes.js', 'master.js', 'adv_data.js', 'adv.js', 'secret.js', 'ui.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 // Сервер іноді віддає порожній файл із кодом 200. Такий не зберігаємо й не показуємо.
 const good = r => r.ok && r.headers.get('content-length') !== '0';
