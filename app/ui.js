@@ -29,6 +29,7 @@ const opts = (o, v, first) => (first != null ? `<option value="">${first}</optio
   + Object.entries(o).map(([k, t]) => `<option value="${E(k)}"${k === String(v) ? ' selected' : ''}>${E(t)}</option>`).join('');
 const chip = (a, v, t, on, cls = '') => `<button type="button" class="chip ${on ? 'on' : ''} ${cls}" aria-pressed="${!!on}" data-a="${a}" data-v="${E(v)}">${E(t)}</button>`;
 const chips = (o, sel, a, cls = () => '') => `<div class="chips">${Object.entries(o).map(([k, t]) => chip(a, k, t, sel.map(String).includes(k), cls(k))).join('')}</div>`;
+const bang = on => on ? '<i class="bang" role="img" aria-label="Треба вибрати">!</i>' : '';
 const sec = (t, h) => `<section><h2>${t}</h2>${h}</section>`;
 
 /* Простий markdown для описів + метри в дужках */
@@ -59,7 +60,7 @@ function md(t) {
 const limH = ch => limits(ch).map(l => {
   const over = l.have > l.max && !l.soft;
   const tail = l.have > l.max ? l.soft ? `${l.have}, з них із сувоїв ${l.have - l.max}` : `забагато: ${l.have} з ${l.max}` : l.have === l.max ? `вибрано всі ${l.max}` : l.have ? `вибрано ${l.have}, лишилось ${l.max - l.have}` : `вибери ${l.max}`;
-  return `<div class="lim"><div><span>${l.t}</span><span class="${over ? 'over' : ''}">${tail}</span></div><div class="meter"><i style="width:${l.max ? Math.min(100, l.have / l.max * 100) : l.have ? 100 : 0}%"></i></div></div>`;
+  return `<div class="lim"><div><span>${l.t}${bang(l.have < l.max)}</span><span class="${over ? 'over' : ''}">${tail}</span></div><div class="meter"><i style="width:${l.max ? Math.min(100, l.have / l.max * 100) : l.have ? 100 : 0}%"></i></div></div>`;
 }).join('');
 
 /* Картка спелу. mode: pick — вибір для персонажа, folder — у папці, char — на сторінці персонажа */
@@ -183,7 +184,7 @@ const CT = {
   main(c) {
     const K = SRD.cls[c.cls], p = prof(c), auto = autoSk(c), all = skillsOf(c), own = c.skills.filter(k => !auto.includes(k)), max = skillMax(c);
     return `<section><div class="stat">${ABS.map(a => `<div>${AB[a]}<b>${sg(amod(abF(c, a)))}</b>${abF(c, a)}</div>`).join('')}</div><div class="stat" style="margin-top:8px"><div>Макс. хітів<b>${hp(c)}</b>${c.level}d${K.hd}</div><div>Майстерність<b>${sg(p)}</b>&nbsp;</div><div>Швидкість<b>${speedOf(c)} фт</b>${toM(speedOf(c))} м</div></div></section>`
-      + sec('Навички', `<p class="${own.length > max ? 'over' : 'mut'}">${auto.length ? `● — від раси й передісторії, додано автоматично. ` : ''}На вибір: ${own.length} з ${max}. Пунктир — навичка поза списком класу.</p><div class="chips">${Object.entries(SKILL).map(([k, [t, a]]) => { const on = all.includes(k), au = auto.includes(k); return chip(au ? 'skauto' : 'skill', k, `${au ? '● ' : ''}${t} ${sg(amod(abF(c, a)) + (on ? p : 0))}`, on, K.skills.includes(k) || au ? '' : 'dim'); }).join('')}</div>`)
+      + sec('Навички' + bang(own.length < max), `<p class="${own.length > max ? 'over' : 'mut'}">${auto.length ? `● — від раси й передісторії, додано автоматично. ` : ''}На вибір: ${own.length} з ${max}. Пунктир — навичка поза списком класу.</p><div class="chips">${Object.entries(SKILL).map(([k, [t, a]]) => { const on = all.includes(k), au = auto.includes(k); return chip(au ? 'skauto' : 'skill', k, `${au ? '● ' : ''}${t} ${sg(amod(abF(c, a)) + (on ? p : 0))}`, on, K.skills.includes(k) || au ? '' : 'dim'); }).join('')}</div>`)
       + sec('Рятунки', `<div class="chips">${ABS.map(a => { const on = K.saves.includes(a); return `<span class="tag big">${on ? '● ' : ''}${AB[a]} ${sg(amod(abF(c, a)) + (on ? p : 0))}</span>`; }).join('')}</div><p class="mut">● — рятунок, яким володіє клас.</p>`);
   },
   spells(c) {
@@ -193,15 +194,15 @@ const CT = {
     const left = limits(c).some(l => l.have < l.max);
     return (!r ? sec('Магія', `<p style="margin:0">${CLS[c.cls]} не має власних заклинань${SRD.cls[c.cls].lv ? ' на цьому рівні' : ''}. Спели від раси чи риси можна додати зі сторінки спелу.</p>`)
       : sec('Магія', `<div class="stat"><div>Складність рятунку<b>${8 + p + m}</b></div><div>Атака закляттям<b>${sg(p + m)}</b></div><div>Найвищий круг<b>${top || '—'}</b></div></div>` + (top || r.c ? limH(c) : '') + nowH(c) + progH(c)
-        + (bad.length ? `<p class="over">Недоступні на цьому рівні чи класі: ${bad.map(s => E(s.uk)).join(', ')}</p>` : '') + (top || r.c ? `<a class="btn ${left ? 'p' : ''} w" href="#/pick/${E(c.id)}">Вибрати спели</a>` : ''))
+        + (bad.length ? `<p class="over">Недоступні на цьому рівні чи класі: ${bad.map(s => E(s.uk)).join(', ')}</p>` : '') + (top || r.c ? `<a class="btn ${left ? 'p' : ''} w" href="#/pick/${E(c.id)}">Вибрати спели${bang(left)}</a>` : ''))
         + (top ? `<section><div class="row"><h2 class="g">Слоти</h2>${c.cls === 'warlock' ? '<button class="btn" data-a="rest" data-v="s">Короткий відпочинок</button>' : ''}<button class="btn" data-a="rest" data-v="l">Довгий відпочинок</button></div>${sl.map((n, i) => n ? `<div class="pips"><span>${i + 1} круг</span>${range(0, n - 1).map(k => { const x = k >= n - c.used[i + 1]; return `<button class="pip ${x ? 'used' : ''}" data-a="slot" data-v="${i + 1}:${x ? -1 : 1}" aria-label="${i + 1} круг, слот ${k + 1}: ${x ? 'витрачений' : 'вільний'}"><i></i></button>`; }).join('')}</div>` : '').join('')}</section>` : ''))
       + (mine.length ? `<h2>Обрані спели</h2>${c.cls === 'wizard' ? '<p class="mut">Зірочка позначає підготовлені на сьогодні.</p>' : ''}${Object.keys(by).map(l => `<h3>${lvlT(+l)}: ${by[l].length}</h3>${by[l].map(s => card(s, null, c, 'char')).join('')}`).join('')}` : '')
       + (auto.length ? `<h2>Отримані автоматично</h2><p class="mut">Їх дає ${[subS(c).length && `підклас «${E(subT(c))}»`, rs.length && `раса «${raceOf(c).uk}»`].filter(Boolean).join(' і ')}. Вони завжди готові й не займають ліміт.</p>${sorted(auto.map(getS)).map(s => card(s, null, c, 'char')).join('')}` : '');
   },
   feat(c) {
     const K = SRD.cls[c.cls], S = subOk(c) ? SRD.sub[c.sub] : null, R = raceOf(c), B = SRD.bgs[c.bg], next = [...K.f, ...(S?.f || [])].filter(f => f[0] > c.level).sort((a, b) => a[0] - b[0]);
-    const optH = (title, n, list, sel, act, v) => `<section><h2>${title}</h2>${sel.length > n ? `<p class="over">Забагато: ${sel.length} з ${n}</p>` : ''}${sel.map(x => { const o = list.find(i => i[0] === x); return o ? featCard([0, o[0], o[1], 'o', '', o[3]]) : ''; }).join('')}<details data-k="${act}${v}" ${openK === act + v ? 'open' : ''}><summary>${sel.length < n ? `Вибрати ще ${n - sel.length}` : 'Змінити вибір'}</summary>${list.filter(o => !o[2] || o[2] <= c.level).map(o => `<button type="button" class="pickrow ${sel.includes(o[0]) ? 'on' : ''}" aria-pressed="${sel.includes(o[0])}" data-a="${act}" data-v="${E(v + o[0])}"><b>${E(o[0])}</b>${bk(o[3])}<small>${E(o[1])}</small></button>${moreD(o[0], o[1])}`).join('')}</details></section>`;
-    return featG(featsOf(c), c) + (c.level >= subLvl(c.cls) && !c.sub ? `<section><p style="margin:0">Час обрати підклас. <a href="#/charedit/${E(c.id)}">Обрати</a></p></section>` : '')
+    const optH = (title, n, list, sel, act, v) => `<section><h2>${title}${bang(sel.length < n && act !== 'feat' || act === 'feat' && c.race === 'human-variant' && !sel.length)}</h2>${sel.length > n ? `<p class="over">Забагато: ${sel.length} з ${n}</p>` : ''}${sel.map(x => { const o = list.find(i => i[0] === x); return o ? featCard([0, o[0], o[1], 'o', '', o[3]]) : ''; }).join('')}<details data-k="${act}${v}" ${openK === act + v ? 'open' : ''}><summary>${sel.length < n ? `Вибрати ще ${n - sel.length}` : 'Змінити вибір'}</summary>${list.filter(o => !o[2] || o[2] <= c.level).map(o => `<button type="button" class="pickrow ${sel.includes(o[0]) ? 'on' : ''}" aria-pressed="${sel.includes(o[0])}" data-a="${act}" data-v="${E(v + o[0])}"><b>${E(o[0])}</b>${bk(o[3])}<small>${E(o[1])}</small></button>${moreD(o[0], o[1])}`).join('')}</details></section>`;
+    return featG(featsOf(c), c) + (c.level >= subLvl(c.cls) && !c.sub ? `<section><p style="margin:0">${bang(1)} Час обрати підклас. <a href="#/charedit/${E(c.id)}">Обрати</a></p></section>` : '')
       + optGroups(c).map(g => optH(g.o.uk, g.n, g.o.l, c.opts[g.k], 'opt', g.k + ':')).join('')
       + (R ? sec('Раса: ' + R.uk, `<p>${raceLine(R)} ${E(R.d)}</p>${moreD(R.uk, R.d)}`) : '') + (B ? sec('Передісторія: ' + B.uk, `<p>${E(B.t)}. ${E(B.d)}</p>${moreD(B.uk, B.d)}`) : '')
       + (asiMax(c) - Object.values(c.up).reduce((a, b) => a + b, 0) > 1 || c.race === 'human-variant' || c.feats.length ? optH('Риси', (c.race === 'human-variant' ? 1 : 0) + Math.floor((asiMax(c) - Object.values(c.up).reduce((a, b) => a + b, 0)) / 2), SRD.feats, c.feats, 'feat', '') : '')
@@ -265,7 +266,7 @@ const V = {
 
   chars() {
     head('Персонажі', 0, '<button data-a="go" data-v="#/charedit/new" aria-label="Новий персонаж">+</button>');
-    $('#main').innerHTML = `<a class="pickrow" style="margin:0 0 12px" href="#/heroes"><b>Готові герої</b><small>${HERO.length} героїв на будь-який рівень і готові групи</small></a>` + (db.chars.map(c => `<div class="card"><a href="#/char/${E(c.id)}"><b>${E(c.name)}</b><br><small>${CLS[c.cls]}, рівень ${c.level}${subT(c) ? ' · ' + E(subT(c)) : ''}</small></a></div>`).join('')
+    $('#main').innerHTML = `<a class="pickrow" style="margin:0 0 12px" href="#/heroes"><b>Готові герої</b><small>${HERO.length} героїв на будь-який рівень і готові групи</small></a>` + (db.chars.map(c => `<div class="card"><a href="#/char/${E(c.id)}"><b>${E(c.name)}</b>${bang(todo(c).length)}<br><small>${CLS[c.cls]}, рівень ${c.level}${subT(c) ? ' · ' + E(subT(c)) : ''}</small></a></div>`).join('')
       || '<div class="empty">Створи персонажа, і програма порахує, скільки спелів він може мати та які йому доступні.<br><a class="btn p" href="#/charedit/new">Новий персонаж</a><br><a class="btn" href="#/new">Я новачок, допоможи обрати</a></div>');
   },
 
@@ -276,8 +277,9 @@ const V = {
     head(c.name, 1, `<button data-a="go" data-v="#/charedit/${E(id)}" aria-label="Редагувати персонажа">✎</button>`);
     const magic = row(c) || autoS(c).length || Object.keys(c.spells).length;
     if (!magic && ctab === 'spells') ctab = 'fight';
+    const td = todo(c);
     $('#main').innerHTML = `<p style="margin:0 0 10px">${[R?.uk, `${CLS[c.cls]}, рівень ${c.level}`, E(subT(c)), c.sub === 'land' && LAND[c.land], SRD.bgs[c.bg]?.uk].filter(Boolean).join(' · ')}</p>
-    <div class="tabs" role="tablist">${[['fight', 'Бій'], ['spells', 'Спели'], ['feat', 'Уміння'], ['main', 'Лист'], ['note', 'Нотатки']].filter(([k]) => k !== 'spells' || magic).map(([k, t]) => `<button role="tab" aria-selected="${ctab === k}" class="${ctab === k ? 'on' : ''}" data-a="ctab" data-v="${k}">${t}</button>`).join('')}</div>` + CT[ctab](c);
+    ${td.some(x => x[0] === 'edit') ? `<a class="todo" href="#/charedit/${E(id)}">${bang(1)}<span>Ще не вибрано: ${td.filter(x => x[0] === 'edit').map(x => E(x[1])).join(', ')}</span></a>` : ''}<div class="tabs" role="tablist">${[['fight', 'Бій'], ['spells', 'Спели'], ['feat', 'Уміння'], ['main', 'Лист'], ['note', 'Нотатки']].filter(([k]) => k !== 'spells' || magic).map(([k, t]) => `<button role="tab" aria-selected="${ctab === k}" class="${ctab === k ? 'on' : ''}" data-a="ctab" data-v="${k}">${t}${bang(td.some(x => x[0] === k))}</button>`).join('')}</div>` + CT[ctab](c);
   },
 
   charedit(id) {
@@ -297,13 +299,13 @@ const V = {
     const asi = asiMax(c), used = asiUsed(c);
     $('#main').innerHTML = `<section><label class="f">Ім'я<input data-d="name" value="${E(c.name)}" maxlength="60"></label><label class="f">Рівень<select data-d="level">${opts(Object.fromEntries(range(1, 20).map(n => [n, n])), c.level)}</select></label></section>`
       + sec('Клас', chips(CLS, [c.cls], 'ecls')
-        + `<h3>Підклас</h3>${c.level < sl ? `<p class="mut">Почне діяти з ${sl} рівня. Можеш обрати вже зараз або потім.</p>` : ''}${Object.keys(subsOf(c.cls)).map(k => radio('esub', k, c.sub === k, SUB[k], SRD.sub[k].sum, bk(SRD.sub[k].src))).join('')}${radio('esub', 'other', c.sub === 'other', 'Інший', 'Впишу назву сам')}${c.sub === 'other' ? `<label class="f">Назва підкласу<input data-d="subName" value="${E(c.subName)}" maxlength="60"></label>` : ''}${c.sub === 'land' ? `<h3>Місцевість</h3>${chips(LAND, [c.land], 'eland')}` : ''}`)
-      + sec('Раса', `${chips(Object.fromEntries(Object.entries(RB).map(([k, r]) => [k, r[0]])), [baseR(c.race)], 'erace')}${c.race && RB[baseR(c.race)][1].length > 1 ? `<h3>Різновид</h3>${RB[baseR(c.race)][1].map(k => radio('esubr', k, c.race === k, SRD.races[k].uk, raceLine(SRD.races[k]))).join('')}` : ''}${R ? `<p class="mut">${raceLine(R)}<br>${E(R.d)}</p>${moreD(R.uk, R.d)}` : ''}${R?.any ? `<h3>+1 до ${R.any} характеристик</h3>${chips(only(AB, a => !R.ab[a]), c.rch, 'erch')}` : ''}`)
-      + sec('Передісторія', `<select data-d="bg" aria-label="Передісторія">${opts(Object.fromEntries(Object.entries(SRD.bgs).map(([k, r]) => [k, r.uk])), c.bg, 'Не обрано')}</select>${B ? `<p class="mut">Навички: ${B.sk.map(k => SKILL[k][0]).join(', ')}. ${E(B.t)}.<br>${E(B.d)}</p>${moreD(B.uk, B.d)}` : ''}`)
+        + `<h3>Підклас${bang(c.level >= sl && !c.sub)}</h3>${c.level < sl ? `<p class="mut">Почне діяти з ${sl} рівня. Можеш обрати вже зараз або потім.</p>` : ''}${Object.keys(subsOf(c.cls)).map(k => radio('esub', k, c.sub === k, SUB[k], SRD.sub[k].sum, bk(SRD.sub[k].src))).join('')}${radio('esub', 'other', c.sub === 'other', 'Інший', 'Впишу назву сам')}${c.sub === 'other' ? `<label class="f">Назва підкласу<input data-d="subName" value="${E(c.subName)}" maxlength="60"></label>` : ''}${c.sub === 'land' ? `<h3>Місцевість${bang(!c.land)}</h3>${chips(LAND, [c.land], 'eland')}` : ''}`)
+      + sec('Раса' + bang(!R), `${chips(Object.fromEntries(Object.entries(RB).map(([k, r]) => [k, r[0]])), [baseR(c.race)], 'erace')}${c.race && RB[baseR(c.race)][1].length > 1 ? `<h3>Різновид</h3>${RB[baseR(c.race)][1].map(k => radio('esubr', k, c.race === k, SRD.races[k].uk, raceLine(SRD.races[k]))).join('')}` : ''}${R ? `<p class="mut">${raceLine(R)}<br>${E(R.d)}</p>${moreD(R.uk, R.d)}` : ''}${R?.any ? `<h3>+1 до ${R.any} характеристик${bang((c.rch?.length || 0) < R.any)}</h3>${chips(only(AB, a => !R.ab[a]), c.rch, 'erch')}` : ''}`)
+      + sec('Передісторія' + bang(!B), `<select data-d="bg" aria-label="Передісторія">${opts(Object.fromEntries(Object.entries(SRD.bgs).map(([k, r]) => [k, r.uk])), c.bg, 'Не обрано')}</select>${B ? `<p class="mut">Навички: ${B.sk.map(k => SKILL[k][0]).join(', ')}. ${E(B.t)}.<br>${E(B.d)}</p>${moreD(B.uk, B.d)}` : ''}`)
       + sec('Характеристики', chips({ std: '15 14 13 12 10 8', buy: '27 очок', man: 'Вручну' }, [c.method], 'method')
         + `<p class="mut">${{ std: 'Стандартний набір: розстав шість чисел. Якщо обрати зайняте число, характеристики поміняються місцями.', buy: `Купівля очок: від 8 до 15, витрачено ${spent} з 27.`, man: 'Впиши свої числа, наприклад після кидків 4d6.' }[c.method]}</p>`
         + `<div class="abs"><span></span><small>База</small><small>Раса</small><small>${asi ? 'Рівні' : ''}</small><small>Разом</small>${ABS.map(a => `<b>${AB[a]}${key === a ? ' ✦' : ''}</b>${abIn(a)}<span>${raceBon(c, a) ? '+' + raceBon(c, a) : ''}</span>${asi ? `<button class="upb" data-a="up" data-v="${a}" aria-label="Підвищення: ${AB[a]}">+${c.up[a]}</button>` : '<span></span>'}<strong>${abF(c, a)} <small>(${sg(amod(abF(c, a)))})</small></strong>`).join('')}</div>`
-        + (key ? '<p class="mut">✦ — від цієї характеристики залежить магія.</p>' : '') + (asi ? `<p class="${used > asi ? 'over' : 'mut'}">Підвищення за рівні: ${used} з ${asi} очок (риса коштує 2). Натискай числа у стовпці «Рівні», щоб додати. Коли очки скінчаться, натиск скидає число до нуля.</p>` : '')
+        + (key ? '<p class="mut">✦ — від цієї характеристики залежить магія.</p>' : '') + (asi ? `<p class="${used > asi ? 'over' : 'mut'}">${bang(used < asi)} Підвищення за рівні: ${used} з ${asi} очок (риса коштує 2). Натискай числа у стовпці «Рівні», щоб додати. Коли очки скінчаться, натиск скидає число до нуля.</p>` : '')
         + (c.method !== 'man' ? `<button class="btn" data-a="best">Розставити для класу «${CLS[c.cls]}»</button>` : ''))
       + (row(c) || K.lv ? sec('Магія', nowH(c) + progH(c)) : '')
       + `<button class="btn p w" data-a="saveChar">Зберегти</button>${!isNew ? '<button class="btn bad w" data-a="delChar">Видалити персонажа</button>' : ''}`;
