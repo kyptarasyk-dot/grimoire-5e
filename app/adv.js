@@ -20,10 +20,10 @@ const byT = (L, ty) => L.filter(m => ty.includes(m.ty));
 function genFight(ty, env, lv, n, d) {
   const B = XPT[lv][d] * n, fit = M => { const x = fadj(M, n); return x >= B * .65 && x <= B * 1.1; }, all = MON.filter(foe);
   for (const L of [byT(all, ty).filter(m => m.env.includes(env)), all.filter(m => m.env.includes(env)), byT(all, ty), all]) {
-    const O = L.map(m => range(1, SOLO.has(m.id) ? 1 : 8).filter(c => fit([[m.id, c]])).map(c => [m, c])).filter(x => x.length);
+    const O = L.map(m => range(1, SOLO.has(m.id) || m.solo ? 1 : 8).filter(c => fit([[m.id, c]])).map(c => [m, c])).filter(x => x.length);
     if (!O.length) continue;
     if (chance(.45)) { // ватажок і його почет
-      const A = []; for (let i = 0; i < 60; i++) { const a = one(L), b = one(L); if (a !== b && !SOLO.has(b.id) && a.xp > b.xp && a.ty === b.ty) { const M = [[a.id, 1], [b.id, 2 + rnd(4)]]; if (fit(M)) A.push(M); } }
+      const A = []; for (let i = 0; i < 60; i++) { const a = one(L), b = one(L); if (a !== b && !SOLO.has(b.id) && !b.solo && a.xp > b.xp && a.ty === b.ty) { const M = [[a.id, 1], [b.id, 2 + rnd(4)]]; if (fit(M)) A.push(M); } }
       if (A.length) return one(A);
     }
     const [m, c] = wpick(one(O), x => x[1] > 6 ? .4 : 1); return [[m.id, c]];
@@ -39,7 +39,7 @@ function genBoss(P, env, lv, n, no) {
   const b = one(L.length ? L : smart.sort((a, b) => a.xp - b.xp).slice(0, 3)), M = [[b.id, 1]], mi = byT(MON.filter(foe), P.mi.split(' ')).filter(m => m.id !== b.id && (m.xp <= b.xp * .6 || b.xp < T[0]) && m.xp >= T[2] / 60);
   if (fadj(M, n) < T[2] * .9) {
     const near = mi.filter(m => m.env.includes(env)), O = [];
-    for (const m of near.length > 3 ? near : mi) for (let c = 1; c <= (SOLO.has(m.id) ? 1 : 6); c++) { const x = fadj([...M, [m.id, c]], n); if (x >= T[2] * .75 && x <= T[2] * 1.2) O.push([m.id, c]); }
+    for (const m of near.length > 3 ? near : mi) for (let c = 1; c <= (SOLO.has(m.id) || m.solo ? 1 : 6); c++) { const x = fadj([...M, [m.id, c]], n); if (x >= T[2] * .75 && x <= T[2] * 1.2) O.push([m.id, c]); }
     if (O.length) M.push(one(O));
   }
   return M;
@@ -73,7 +73,6 @@ function genAdv(c) {
 const monL = M => M.map(([id, c]) => `<a class="btn" href="#/monster/${id}">${c > 1 ? c + ' × ' : ''}${E(MONS[id].uk)}</a>`).join(' ');
 const monT = M => M.map(([id, c]) => `${c > 1 ? c + ' × ' : ''}${MONS[id].uk}`).join(', ');
 const reB = (k, t = 'Замінити') => `<button class="re" data-a="are" data-v="${k}" aria-label="${t}">↻</button>`;
-const musB = (k, t = 'Музика') => `<button class="btn mus" data-a="sscene" data-v="${k}">♪ ${t}</button>`;
 const fightH = (M, A) => `<div class="chips" style="margin:8px 0 4px">${monL(M)}</div><p class="mut" style="margin:0">${fdif(M, A.lv, A.n)} для вашої групи. Досвід: по ${uaN(Math.round(fxp(M) / A.n))} кожному.</p>`;
 /* Сцена: [мітка, назва, текст, додаткове, колір] */
 function beat(b, P) {
@@ -99,13 +98,13 @@ const ADVV = {
       let no = 0;
       $('#main').innerHTML = `<div id="adv" data-id="${A.id}"></div><p style="margin:0 0 8px"><span class="tag big">${TONE[A.tone][0]}</span> <span class="tag big">${MENV[A.env]}</span> <span class="tag big">${A.lv} рівень</span> <span class="tag big">Гравців: ${A.n}</span> <span class="tag big">${ALEN[A.len][1]}</span></p>`
         + `<div class="row" style="margin-bottom:12px"><button class="btn p" style="width:100%" data-a="agen">Інша пригода</button><button class="btn g" data-a="akeep">${kept ? 'Видалити' : 'Зберегти'}</button><button class="btn g" data-a="acopy">Скопіювати</button></div>`
-        + sec('Прочитай гравцям', `<p class="say">${E(P.say)}</p>${musB(A.tone === 'h' ? 'haunt' : ENV_SC[A.env], 'Увімкнути музику')}`)
+        + sec('Прочитай гравцям', `<p class="say">${E(P.say)}</p>`)
         + sec('Що насправді сталося', `<p style="margin:0">${E(P.tr)}</p>`)
         + `<section><h2>Хто просить про допомогу ${reB('npc')}</h2><p>${npcH(N)}, селище ${E(T)}. ${E(N[2])}.</p><p style="margin:0"><b>Хоче:</b> ${E(N[3])}.<br><b>Таємниця:</b> ${E(N[4])}.</p></section>`
         + `<section><h2>Лиходій ${reB('boss')}</h2><p><a class="btn" href="#/monster/${V0.id}">${E(V0.uk)}</a></p><p>${E(V0.d)}</p><p style="margin:0"><b>Звичка:</b> ${E(QUIRK[A.q])}.<br><b>Слабке місце:</b> ${E(WEAK[A.w])}.</p></section>`
         + `<h2 class="grp">Сцени</h2><p class="mut">Познач зіграну галочкою. Порядок можна міняти: гравці однак підуть не туди.</p>`
-        + A.bt.map((b, i) => { const [l, t, d, x, k] = beat(b, P); return `<div class="sc k-${k} ${b.ok ? 'done' : ''}"><div class="sch"><span><small>${++no}. ${l}</small><b>${E(t)}</b></span>${b.k === 'p' ? '' : reB('b' + i, 'Інша сцена')}<button class="re" data-a="aok" data-v="${i}" aria-pressed="${!!b.ok}" aria-label="Зіграно">${b.ok ? '✓' : '○'}</button></div><div class="scb"><p>${mft(d)}</p>${b.k === 'f' ? fightH(b.m, A) + musB('fight', 'Музика бою') : ''}${x ? `<ul>${x.split('¶').map(s => `<li>${bold(s)}</li>`).join('')}</ul>` : ''}</div></div>`; }).join('')
-        + `<div class="sc k-a fin"><div class="sch"><span><small>Фінал</small><b>${E(P.f[0])}</b></span></div><div class="scb"><p>${mft(P.f[1])}</p>${fightH(A.boss, A)}${musB('boss', 'Музика фіналу')}<p style="margin-bottom:0"><b>Без бою:</b> ${E(P.pe)}</p></div></div>`
+        + A.bt.map((b, i) => { const [l, t, d, x, k] = beat(b, P); return `<div class="sc k-${k} ${b.ok ? 'done' : ''}"><div class="sch"><span><small>${++no}. ${l}</small><b>${E(t)}</b></span>${b.k === 'p' ? '' : reB('b' + i, 'Інша сцена')}<button class="re" data-a="aok" data-v="${i}" aria-pressed="${!!b.ok}" aria-label="Зіграно">${b.ok ? '✓' : '○'}</button></div><div class="scb"><p>${mft(d)}</p>${b.k === 'f' ? fightH(b.m, A) : ''}${x ? `<ul>${x.split('¶').map(s => `<li>${bold(s)}</li>`).join('')}</ul>` : ''}</div></div>`; }).join('')
+        + `<div class="sc k-a fin"><div class="sch"><span><small>Фінал</small><b>${E(P.f[0])}</b></span></div><div class="scb"><p>${mft(P.f[1])}</p>${fightH(A.boss, A)}<p style="margin-bottom:0"><b>Без бою:</b> ${E(P.pe)}</p></div></div>`
         + `<section><h2>Несподіваний поворот ${P.tw.length > 1 ? reB('tw') : ''}</h2><p style="margin:0">${E(P.tw[A.tw])}.</p></section>`
         + sec('Підказки, які можна знайти', `<ul style="margin:0">${P.cl.map(x => `<li>${E(x)}.</li>`).join('')}</ul><p class="mut" style="margin:8px 0 0">Якщо гравці застрягли, просто дай їм одну, хай де вони шукають.</p>`)
         + `<section><h2>Нагорода ${reB('loot')}</h2><ul style="margin:0 0 10px">${[...'cmgaho'].flatMap(k => A.loot.filter(e => e.k === k)).map(e => `<li>${e.k === 'm' ? `<a href="#/item/${e.id}">${E(titleE(e))}</a>` : E(titleE(e))}${'ga'.includes(e.k) ? ` <span class="mut">${uaN(e.val)} зм</span>` : ''}</li>`).join('')}</ul><button class="btn" data-a="aloot">Відкрити в генераторі луту</button></section>`

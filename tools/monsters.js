@@ -125,12 +125,16 @@ module.exports = function (SPELLIDS) {
   }
   if (Object.keys(F).length) throw Error('mm: без тексту ' + Object.keys(F).join());
   for (const l of lines('monsters_own.txt')) {
-    const [id, uk, env, d, cr, ac, hp, hd, sp, st, sk, x] = l.split('|'), o = { id, uk, en: '', src: 'OWN', sz: 'M', ty: 'humanoid', ac: +ac, hp: +hp, hd, sp: [['walk', +sp]], st: st.split(' ').map(Number), cr: cr.includes('/') ? 1 / cr.split('/')[1] : +cr, env, d };
+    const [id, uk, env, d, cr, ac, hp, hd, sp, st, sk, x] = l.split('|'), o = { id, uk, en: '', src: 'OWN', sz: 'M', ty: 'humanoid', ac: +ac, hp: hp === '-' ? Math.floor(avg(hd)) : +hp, hd, sp: [['walk', +sp]], st: st.split(' ').map(Number), cr: cr.includes('/') ? 1 / cr.split('/')[1] : +cr, env, d };
     if (sk !== '-') o.sk = Object.fromEntries(sk.split(', ').map(s => { const i = s.lastIndexOf(' '); return [s.slice(0, i), +s.slice(i + 1)]; }));
     o.xp = XP[o.cr]; o.pp = o.sk && o.sk.perception ? 10 + o.sk.perception : 10 + Math.floor((o.st[4] - 10) / 2); if (id === 'clockwork-thug') { o.ty = 'construct'; o.im = 'отрута'; } if (id === 'ghost-pirate') { o.ty = 'undead'; o.re = 'вогонь'; }
-    if (/goblin|halfling|urchin/.test(id)) o.sz = 'S'; if (o.st.length !== 6 || avg(hd) !== o.hp && Math.abs(avg(hd) - o.hp) > 1) warn.push(`${id}: ${hd} = ${avg(hd)}, а не ${hp}`);
+    if (/goblin|halfling|urchin|gnome|astronomer|god-child/.test(id)) o.sz = 'S'; if (o.st.length !== 6 || avg(hd) !== o.hp && Math.abs(avg(hd) - o.hp) > 1) warn.push(`${id}: ${hd} = ${avg(hd)}, а не ${hp}`);
     o.at = []; extra(o, x, SPELLIDS); out.push(o);
   }
+  // «Люди та інші народи» окремо від орків, гоблінів і подібних
+  const PEOPLE = new Set('acolyte archmage assassin bandit bandit-captain berserker commoner cult-fanatic cultist druid gladiator guard knight mage noble priest scout spy thug tribal-warrior veteran half-red-dragon-veteran drow deep-gnome-svirfneblin duergar drow-priestess drow-mage drow-elite githzerai-zerth githzerai-monk githyanki-knight githyanki-warrior'.split(' '));
+  for (const o of out) if (o.ty === 'humanoid' && (PEOPLE.has(o.id) || o.src === 'OWN' && !/^goblin/.test(o.id))) o.pl = 1;
+  for (const o of out) if (o.src === 'OWN' && o.cr >= 9) o.solo = 1;
   const ids = new Set(); for (const o of out) { if (ids.has(o.id)) throw Error('двічі ' + o.id); ids.add(o.id); }
   out.warn = [...new Set(warn)];
   return out;
