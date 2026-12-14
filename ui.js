@@ -214,10 +214,10 @@ const CT = {
 /* ---------- Екрани ---------- */
 const V = {
   new: (...a) => newV(...a),
-  ...LOOTV, ...HEROV, ...MASTERV, ...ADVV, ...SECRETV,
+  ...LOOTV, ...HEROV, ...MASTERV, ...ADVV, ...SECRETV, ...MAKEV,
   spells() {
     head('Спели', 0, '<button data-a="go" data-v="#/edit/new" aria-label="Додати свій спел">+</button>');
-    $('#main').innerHTML = toolbar(db.f, 'main');
+    $('#main').innerHTML = (db.chars.length ? '' : mkBtn('Вперше тут? 5 питань, і герой готовий')) + toolbar(db.f, 'main');
     drawList('main');
   },
 
@@ -258,7 +258,7 @@ const V = {
       + (s.dmg || s.heal ? sec('Числа', (s.dmg ? tbl('Шкода' + (s.dmg.types.length ? ': ' + s.dmg.types.map(t => DT[t].toLowerCase()).join(', ') : ''), s.dmg.at) + (dn ? `<p class="mut">${E(dn)}.</p>` : '') : '')
         + (s.heal ? tbl(['aid', 'false-life'].includes(s.id) ? 'Додаткові хіти' : 'Лікування', s.heal) : '')
         + (hasMod && !ch ? '<p class="mut">МОД — твій модифікатор. Тут середнє пораховане без нього. Відкрий спел зі сторінки персонажа, щоб він врахувався.</p>' : '')) : '')
-      + sec('Опис', md(s.desc) + (s.hi ? `<h3>На вищих кругах</h3>${md(s.hi)}` : '') + (s.mine || s.own ? '' : `<button class="btn" data-a="en" data-v="${E(s.id)}">Оригінал англійською</button><div id="en"></div>`))
+      + sec('Опис', md(s.desc) + (s.hi ? `<h3>На вищих кругах</h3>${md(s.hi)}` : '') + termRow(s.desc + ' ' + (s.hi || '')) + (s.mine || s.own ? '' : `<button class="btn" data-a="en" data-v="${E(s.id)}">Оригінал англійською</button><div id="en"></div>`))
       + `<section><div class="row"><h2 class="g">Призначення</h2><button class="btn" data-a="tagedit">${tagEdit ? 'Готово' : 'Змінити'}</button></div>${tagEdit ? chips(TAG, T, 'tag') : `<p style="margin:0">${names(T, TAG)}</p>`}<h3>Де допоможе</h3>${tagEdit ? chips(SIT, S, 'sit') : `<p style="margin:0">${names(S, SIT)}</p>`}</section>`
       + (ch?.spells[s.id] ? sec(E(ch.name), `<label class="row"><input type="checkbox" data-i="free" ${ch.spells[s.id].free ? 'checked' : ''}><span class="g">Не рахувати в ліміт <span class="mut">(спел від раси, риси, предмета чи підкласу)</span></span></label>`) : '')
       + sec('Додати до', db.chars.length || db.folders.length ? `<div class="chips">${db.chars.map(c => chip('toChar', c.id, c.name, c.spells[s.id])).join('')}${db.folders.map(x => chip('toFolder', x.id, 'Папка: ' + x.name, x.ids.includes(s.id))).join('')}</div>` : '<p class="mut">Спершу створи <a href="#/charedit/new">персонажа</a> або <a href="#/folders">папку</a>.</p>');
@@ -266,8 +266,8 @@ const V = {
 
   chars() {
     head('Персонажі', 0, '<button data-a="go" data-v="#/charedit/new" aria-label="Новий персонаж">+</button>');
-    $('#main').innerHTML = `<a class="pickrow" style="margin:0 0 12px" href="#/heroes"><b>Готові герої</b><small>${HERO.length} героїв на будь-який рівень і готові групи</small></a>` + (db.chars.map(c => `<div class="card"><a href="#/char/${E(c.id)}"><b>${E(c.name)}</b>${bang(todo(c).length)}<br><small>${CLS[c.cls]}, рівень ${c.level}${subT(c) ? ' · ' + E(subT(c)) : ''}</small></a></div>`).join('')
-      || '<div class="empty">Створи персонажа, і програма порахує, скільки спелів він може мати та які йому доступні.<br><a class="btn p" href="#/charedit/new">Новий персонаж</a><br><a class="btn" href="#/new">Я новачок, допоможи обрати</a></div>');
+    $('#main').innerHTML = mkBtn('Тест сам підбере клас, расу й магію') + `<a class="pickrow" style="margin:0 0 12px" href="#/heroes"><b>Готові герої</b><small>${HERO.length} героїв на будь-який рівень і готові групи</small></a>` + (db.chars.map(c => `<div class="card"><a href="#/char/${E(c.id)}"><b>${E(c.name)}</b>${bang(todo(c).length)}<br><small>${CLS[c.cls]}, рівень ${c.level}${subT(c) ? ' · ' + E(subT(c)) : ''}</small></a></div>`).join('')
+      || '<div class="empty">Створи персонажа, і програма порахує, скільки спелів він може мати та які йому доступні.<br><a class="btn" href="#/charedit/new">Створити вручну, без тесту</a></div>');
   },
 
   char(id) {
@@ -299,8 +299,8 @@ const V = {
     const asi = asiMax(c), used = asiUsed(c);
     $('#main').innerHTML = `<section><label class="f">Ім'я<input data-d="name" value="${E(c.name)}" maxlength="60"></label><label class="f">Рівень<select data-d="level">${opts(Object.fromEntries(range(1, 20).map(n => [n, n])), c.level)}</select></label></section>`
       + sec('Клас', '<button class="btn fl w gask" data-a="gquiz">🎲 Не знаю, ким бути. Міні-тест</button><p class="mut">Торкни клас, і він розкаже про себе.</p>' + chips(CLS, [c.cls], 'ecls')
-        + `<h3>Підклас${bang(c.level >= sl && !c.sub)}</h3>${c.level < sl ? `<p class="mut">Почне діяти з ${sl} рівня. Можеш обрати вже зараз або потім.</p>` : ''}${Object.keys(subsOf(c.cls)).map(k => radio('esub', k, c.sub === k, SUB[k], SRD.sub[k].sum, bk(SRD.sub[k].src))).join('')}${radio('esub', 'other', c.sub === 'other', 'Інший', 'Впишу назву сам')}${c.sub === 'other' ? `<label class="f">Назва підкласу<input data-d="subName" value="${E(c.subName)}" maxlength="60"></label>` : ''}${c.sub === 'land' ? `<h3>Місцевість${bang(!c.land)}</h3>${chips(LAND, [c.land], 'eland')}` : ''}`)
-      + sec('Раса' + bang(!R), `${chips(Object.fromEntries(Object.entries(RB).map(([k, r]) => [k, r[0]])), [baseR(c.race)], 'erace')}${c.race && RB[baseR(c.race)][1].length > 1 ? `<h3>Різновид</h3>${RB[baseR(c.race)][1].map(k => radio('esubr', k, c.race === k, SRD.races[k].uk, raceLine(SRD.races[k]))).join('')}` : ''}${R ? `<p class="mut">${raceLine(R)}<br>${E(R.d)}</p>${moreD(R.uk, R.d)}` : ''}${R?.any ? `<h3>+1 до ${R.any} характеристик${bang((c.rch?.length || 0) < R.any)}</h3>${chips(only(AB, a => !R.ab[a]), c.rch, 'erch')}` : ''}`)
+        + `<h3>Підклас${bang(c.level >= sl && !c.sub)}</h3>${c.level < sl ? `<p class="mut">Почне діяти з ${sl} рівня. Можеш обрати вже зараз або потім.</p>` : ''}${Object.keys(subsOf(c.cls)).map(k => radio('esub', k, c.sub === k, SUB[k], SRD.sub[k].sum, bk(SRD.sub[k].src))).join('')}${radio('esub', 'other', c.sub === 'other', 'Інший', 'Впишу назву сам')}${c.sub === 'other' ? `<label class="f">Назва підкласу<input data-d="subName" value="${E(c.subName)}" maxlength="60"></label>` : ''}${c.sub === 'land' ? `<h3>Місцевість${bang(!c.land)}</h3>${chips(LAND, [c.land], 'eland')}` : ''}${termRow(Object.keys(subsOf(c.cls)).map(k => SUB[k] + ' ' + SRD.sub[k].sum).join(' '))}`)
+      + sec('Раса' + bang(!R), `<p class="mut">Ким ти народився. Дає бонуси до характеристик і кілька особливих штук, а характер вигадуєш сам.</p>${chips(Object.fromEntries(Object.entries(RB).map(([k, r]) => [k, r[0]])), [baseR(c.race)], 'erace')}${c.race && RB[baseR(c.race)][1].length > 1 ? `<h3>Різновид</h3>${RB[baseR(c.race)][1].map(k => radio('esubr', k, c.race === k, SRD.races[k].uk, raceLine(SRD.races[k]))).join('')}` : ''}${R ? `<p><b>${MR[baseR(c.race)][0]} ${E(MR[baseR(c.race)][2])}</b></p><p class="mut">${raceLine(R)}<br>${E(R.d)}</p>${moreD(R.uk, R.d)}${termRow(R.d)}` : ''}${R?.any ? `<h3>+1 до ${R.any} характеристик${bang((c.rch?.length || 0) < R.any)}</h3>${chips(only(AB, a => !R.ab[a]), c.rch, 'erch')}` : ''}`)
       + sec('Передісторія' + bang(!B), `<select data-d="bg" aria-label="Передісторія">${opts(Object.fromEntries(Object.entries(SRD.bgs).map(([k, r]) => [k, r.uk])), c.bg, 'Не обрано')}</select>${B ? `<p class="mut">Навички: ${B.sk.map(k => SKILL[k][0]).join(', ')}. ${E(B.t)}.<br>${E(B.d)}</p>${moreD(B.uk, B.d)}` : ''}`)
       + sec('Характеристики', chips({ std: '15 14 13 12 10 8', buy: '27 очок', man: 'Вручну' }, [c.method], 'method') + '<button class="btn fl w gask" data-a="gaq">🎲 Розстав за мене. Міні-тест</button>'
         + `<p class="mut">${{ std: 'Стандартний набір: розстав шість чисел. Якщо обрати зайняте число, характеристики поміняються місцями.', buy: `Купівля очок: від 8 до 15, витрачено ${spent} з 27.`, man: 'Впиши свої числа, наприклад після кидків 4d6.' }[c.method]}</p>`
@@ -417,7 +417,7 @@ const V = {
   }
 };
 const NAV = [['spells', 'Спели', 'M3 5c4-1 7 0 9 2 2-2 5-3 9-2v14c-4-1-7 0-9 2-2-2-5-3-9-2zM12 7v14'], ['weapons', 'Речі', 'M20 4h-4L7 13l4 4 9-9zM5 12l7 7M8 16l-4 4'], ['chars', 'Герої', 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-5 4-7 8-7s8 2 8 7'], ['master', 'Майстру', 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 3l-4.500 8h9zM7.500 11L12 21l4.500-10'], ['new', 'Новачкам', 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.5 8.5l-2 5-5 2 2-5z'], ['more', 'Ще', 'M4 7h16M4 12h16M4 17h16']];
-const PARENT = { filter: 'spells', spell: 'spells', edit: 'spells', char: 'chars', charedit: 'chars', pick: 'chars', folder: 'folders', folders: 'more', ref: 'more', weapon: 'weapons', wedit: 'weapons', items: 'weapons', item: 'weapons', loot: 'weapons', heroes: 'chars', monsters: 'master', monster: 'master', adv: 'master', secret: 'spells' };
+const PARENT = { filter: 'spells', spell: 'spells', edit: 'spells', char: 'chars', charedit: 'chars', pick: 'chars', folder: 'folders', folders: 'more', ref: 'more', weapon: 'weapons', wedit: 'weapons', items: 'weapons', item: 'weapons', loot: 'weapons', heroes: 'chars', monsters: 'master', monster: 'master', adv: 'master', secret: 'spells', make: 'chars' };
 
 /* ---------- Маршрути ---------- */
 const scrolls = {}, KEEP = ['spells', 'chars', 'char', 'pick', 'folder', 'folders', 'ref', 'weapons', 'new', 'items', 'loot', 'heroes', 'master', 'monsters', 'monster', 'adv'];
@@ -444,7 +444,7 @@ const done = () => { save(); render(1); };
 function setTag(k, v) { const s = getS(parts()[1]), o = { tags: tagsOf(s), sit: sitOf(s) }; o[k] = togS(o[k], v); db.ov[s.id] = o; done(); }
 function togSpell(c, id) { if (c.spells[id]) delete c.spells[id]; else c.spells[id] = { prep: false, free: false }; }
 const ACT = {
-  ...NEWA, ...LOOTA, ...HEROA, ...MASTERA, ...ADVA, ...SECRETA, ...GUIDEA, back, go,
+  ...NEWA, ...LOOTA, ...HEROA, ...MASTERA, ...ADVA, ...SECRETA, ...GUIDEA, ...MAKEA, back, go,
   theme() { db.dark = !db.dark; done(); },
   reset(c) { const f = ctxF(c); Object.assign(f, blankF(), { sort: f.sort }); done(); },
   tagedit() { tagEdit = !tagEdit; render(1); },

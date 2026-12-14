@@ -142,13 +142,14 @@ const START = {
   warlock: 'eldritch-blast minor-illusion hex armor-of-agathys', wizard: 'fire-bolt mage-hand light magic-missile shield sleep mage-armor detect-magic find-familiar',
   artificer: 'fire-bolt mending message cure-wounds grease faerie-fire'
 };
-const SMALL = { greataxe: 'battleaxe', greatsword: 'longsword', longbow: 'shortbow' }; // важка зброя незручна малим расам
-function hero(cls, sub, name = '') {
+const SMALL = { greataxe: 'battleaxe', greatsword: 'longsword', longbow: 'shortbow', maul: 'warhammer' }; // важка зброя незручна малим расам
+/* o — вибір із «Створити героя»: { race, gear, sp }. Тоді відповіді довгого опитника не враховуються */
+function hero(cls, sub, name = '', o = null) {
   const c = clean({ chars: [{ id: uid(), name: name || 'Герой', cls, sub, level: 1, method: 'std', ab: { str: 15, dex: 14, con: 13, int: 12, wis: 10, cha: 8 }, bg: BG4[cls] }] }).chars[0];
-  const look = qAns('race')?.[1], weapon = qAns('weapon')?.[1] || '', fight = qAns('fight')?.[1] || '';
+  const ans = k => !o && qAns(k)?.[1], look = ans('race'), weapon = ans('weapon') || '', fight = ans('fight') || '';
   applyBest(c);
-  c.race = look ? subRace(look, cls) : RACE4[cls];
-  const R = raceOf(c); let g = { ...GEAR[cls] };
+  c.race = o?.race || (look ? subRace(look, cls) : RACE4[cls]);
+  const R = raceOf(c); let g = { ...(o?.gear || GEAR[cls]) }; if (g.ab) g.ab.split(' ').forEach((a, i) => c.ab[a] = STD[i]);
   if (cls === 'fighter' && (weapon.startsWith('ra') || !weapon && fight.startsWith('ra'))) { // стрілець
     g = { w: 'longbow shortsword', a: 'leather', st: 'Стрільба' }; ['dex', 'con', 'wis', 'str', 'cha', 'int'].forEach((a, i) => c.ab[a] = STD[i]);
   } else if (weapon.startsWith('ba') && (cls === 'fighter' || cls === 'paladin')) g = { ...g, w: 'greatsword ' + g.w.split(' ')[1], s: 0, st: g.st && 'Бій великою зброєю' };
@@ -160,7 +161,7 @@ function hero(cls, sub, name = '') {
   c.skills = [...new Set(L)].filter(k => !au.includes(k)).slice(0, SRD.cls[cls].skillN);
   for (const k of ['perception', 'persuasion', 'insight', 'stealth', 'investigation', 'survival']) if (c.skills.length < skillMax(c) && !au.includes(k) && !c.skills.includes(k)) c.skills.push(k);
   const auto = autoS(c);
-  for (const id of (START[cls] || '').split(' ')) if (id && !auto.includes(id)) {
+  for (const id of [...(o?.sp || []), ...(START[cls] || '').split(' ')]) if (id && !auto.includes(id) && !c.spells[id]) {
     c.spells[id] = { prep: true, free: false };
     const over = limits(c).filter(l => l.have > l.max);
     if (over.some(l => l.t !== 'Підготовлені' || cls !== 'wizard')) delete c.spells[id]; else if (over.length) c.spells[id].prep = false;
@@ -195,7 +196,7 @@ const NEWV = {
   home() {
     head('Новачкам');
     const some = qa.some(x => x != null), full = qa.length >= QZ.length;
-    $('#main').innerHTML = `<section class="hello"><h2>Перша гра?</h2><p>Дай відповідь на ${QZ.length} простих питань, і програма запропонує трьох героїв на вибір. Знати правила не треба.</p><button class="btn p w" data-a="qstart">${some ? 'Пройти заново' : 'Підібрати героя'}</button>${some ? `<button class="btn w" data-a="go" data-v="#/new/${full ? 'result' : 'quiz/' + qa.length}">${full ? 'Мій результат' : 'Продовжити опитник'}</button>` : ''}</section><a class="pickrow" style="margin-bottom:14px" href="#/heroes"><b>Готові герої</b><small>Не хочеш опитника? Обери когось із ${HERO.length} готових</small></a>`
+    $('#main').innerHTML = mkBtn('Перша гра? Почни звідси: 5 питань, і герой твій') + `<section class="hello"><h2>Довгий опитник</h2><p>Дай відповідь на ${QZ.length} простих питань, і програма запропонує трьох героїв на вибір. Знати правила не треба.</p><button class="btn w" data-a="qstart">${some ? 'Пройти заново' : 'Підібрати героя'}</button>${some ? `<button class="btn w" data-a="go" data-v="#/new/${full ? 'result' : 'quiz/' + qa.length}">${full ? 'Мій результат' : 'Продовжити опитник'}</button>` : ''}</section><a class="pickrow" style="margin-bottom:14px" href="#/heroes"><b>Готові герої</b><small>Не хочеш опитника? Обери когось із ${HERO.length} готових</small></a>`
       + `<h2>Пояснення простими словами</h2>${Object.entries(TOPIC).map(([k, t]) => `<a class="pickrow" href="#/new/topic/${k}"><b>${t[0]}</b><small>${t[1]}</small></a>`).join('')}`
       + `<h2 style="margin-top:18px">Класи коротко</h2><p class="mut">Від простіших до складніших.</p>${Object.keys(NC).sort((a, b) => NC[a].diff - NC[b].diff).map(classCard).join('')}`;
   },
