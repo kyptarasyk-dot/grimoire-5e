@@ -125,7 +125,7 @@ const spName = new Map(SRD.spells.map(s => [spKey(s.uk), s]));
 const spIn = t => [...new Set([...t.matchAll(/«([^»!?.,]+)»/g)].map(m => spName.get(spKey(m[1]))).filter(Boolean))].slice(0, 6)
   .map(s => `<details class="ex"><summary>Що таке «${E(s.uk)}»</summary><p><small>${lvlT(s.lvl)} · ${E(timeT(s.time))} · ${E(rangeT(s.range))} · ${E(durT(s.dur))}${s.conc ? ', концентрація' : ''}</small></p>${md(s.desc)}<p><a href="#/spell/${s.id}">Відкрити спел</a></p></details>`).join('');
 const moreH = (n, d) => { const x = FX.get(n + '|' + d), sp = spIn(d + (x ? x[0] : '')); return (x ? `<p>${mft(x[0])}</p>` : '') + (x ? `<details class="ex"><summary>Приклад</summary><p>${mft(x[1])}</p></details>` : '') + sp; };
-const moreD = (n, d) => { const h = moreH(n, d); return h ? `<details class="mo"><summary>Повний опис</summary>${h}</details>` : ''; };
+const moreD = (n, d) => { const h = moreH(n, d); return h ? `<details class="mo"><summary>Детальніше</summary>${h}</details>` : ''; };
 const featCard = ([l, n, d, k = 'p', src, bs], c, kind) => {
   const now = c ? nowOf(c, n) : '', [a, rest] = lead(d), sub = [kind && KIND[k], l && `${l} рівень`].filter(Boolean).join(' · ');
   const head = `<span><b>${E(n)}</b>${bk(bs)}${now ? `<strong>${E(now)}</strong>` : ''}<em>${E(a)}</em>${sub ? `<small>${sub}</small>` : ''}</span>`;
@@ -200,7 +200,7 @@ const CT = {
   },
   feat(c) {
     const K = SRD.cls[c.cls], S = subOk(c) ? SRD.sub[c.sub] : null, R = raceOf(c), B = SRD.bgs[c.bg], next = [...K.f, ...(S?.f || [])].filter(f => f[0] > c.level).sort((a, b) => a[0] - b[0]);
-    const optH = (title, n, list, sel, act, v) => `<section><h2>${title}</h2>${sel.length > n ? `<p class="over">Забагато: ${sel.length} з ${n}</p>` : ''}${sel.map(x => { const o = list.find(i => i[0] === x); return o ? `<p class="ft"><b>${E(o[0])}</b>${bk(o[3])}<br>${E(o[1])}</p>${moreD(o[0], o[1])}` : ''; }).join('')}<details data-k="${act}${v}" ${openK === act + v ? 'open' : ''}><summary>${sel.length < n ? `Вибрати ще ${n - sel.length}` : 'Змінити вибір'}</summary>${list.filter(o => !o[2] || o[2] <= c.level).map(o => `<button type="button" class="pickrow ${sel.includes(o[0]) ? 'on' : ''}" aria-pressed="${sel.includes(o[0])}" data-a="${act}" data-v="${E(v + o[0])}"><b>${E(o[0])}</b>${bk(o[3])}<small>${E(o[1])}</small></button>${moreD(o[0], o[1])}`).join('')}</details></section>`;
+    const optH = (title, n, list, sel, act, v) => `<section><h2>${title}</h2>${sel.length > n ? `<p class="over">Забагато: ${sel.length} з ${n}</p>` : ''}${sel.map(x => { const o = list.find(i => i[0] === x); return o ? featCard([0, o[0], o[1], 'o', '', o[3]]) : ''; }).join('')}<details data-k="${act}${v}" ${openK === act + v ? 'open' : ''}><summary>${sel.length < n ? `Вибрати ще ${n - sel.length}` : 'Змінити вибір'}</summary>${list.filter(o => !o[2] || o[2] <= c.level).map(o => `<button type="button" class="pickrow ${sel.includes(o[0]) ? 'on' : ''}" aria-pressed="${sel.includes(o[0])}" data-a="${act}" data-v="${E(v + o[0])}"><b>${E(o[0])}</b>${bk(o[3])}<small>${E(o[1])}</small></button>${moreD(o[0], o[1])}`).join('')}</details></section>`;
     return featG(featsOf(c), c) + (c.level >= subLvl(c.cls) && !c.sub ? `<section><p style="margin:0">Час обрати підклас. <a href="#/charedit/${E(c.id)}">Обрати</a></p></section>` : '')
       + optGroups(c).map(g => optH(g.o.uk, g.n, g.o.l, c.opts[g.k], 'opt', g.k + ':')).join('')
       + (R ? sec('Раса: ' + R.uk, `<p>${raceLine(R)} ${E(R.d)}</p>${moreD(R.uk, R.d)}`) : '') + (B ? sec('Передісторія: ' + B.uk, `<p>${E(B.t)}. ${E(B.d)}</p>${moreD(B.uk, B.d)}`) : '')
@@ -323,7 +323,7 @@ const V = {
     const titles = { classes: 'Класи', races: 'Раси', bgs: 'Передісторії', feats: 'Риси', opts: 'Варіанти вмінь' };
     if (!X && !titles[kind]) return go('#/more');
     head(X?.uk || titles[kind], 1);
-    const L = (a) => `<section>${a.map(([n, d, lv, bs, o]) => `<p class="ft"><b>${E(n)}</b>${bk(bs)}${lv ? ` <small>з ${lv} рівня</small>` : ''}<br>${E(d)}</p>${moreD(n, o || d)}`).join('')}</section>`;
+    const L = a => kind === 'feats' || kind === 'opts' ? a.map(([n, d, lv, bs]) => featCard([lv || 0, n, d, 'o', '', bs])).join('') : `<section>${a.map(([n, d, lv, bs, o]) => `<p class="ft"><b>${E(n)}</b>${bk(bs)}${lv ? ` <small>з ${lv} рівня</small>` : ''}<br>${E(d)}</p>${moreD(n, o || d)}`).join('')}</section>`;
     $('#main').innerHTML = kind === 'classes' ? Object.entries(CLS).map(([k, t]) => `<div class="card"><a href="#/ref/class/${k}"><b>${t}</b>${bk(SRD.cls[k].src)}<br><small>${Object.keys(subsOf(k)).map(x => SUB[x]).join(', ')}</small></a></div>`).join('')
       : kind === 'races' ? L(Object.values(SRD.races).map(r => [r.uk, raceLine(r) + ' ' + r.d, 0, '', r.d])) : kind === 'feats' ? L(SRD.feats)
         : kind === 'bgs' ? L(Object.values(SRD.bgs).map(b => [b.uk, `${b.sk.map(k => SKILL[k][0]).join(', ')}. ${b.t}. ${b.d}`, 0, '', b.d]))
