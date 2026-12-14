@@ -96,7 +96,7 @@ const GV = {
   }
 };
 function gShow(x) {
-  if (!draft && x.m !== 'term') return;
+  if (!draft && !['term', 'lvl'].includes(x.m)) return;
   const d = gBox(); gd = x;
   d.innerHTML = `<button class="gx" data-a="gclose" aria-label="Закрити">×</button><div class="gin">${GV[x.m]()}</div>`;
   if (!d.open) d.showModal();
