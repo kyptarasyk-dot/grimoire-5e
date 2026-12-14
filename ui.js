@@ -22,7 +22,7 @@ const go = h => { location.hash = h; };
 
 /* ---------- Шматочки розмітки ---------- */
 const head = (t, back, extra = '') => {
-  $('#top').innerHTML = `<div class="bar">${back ? '<button data-a="back" aria-label="Назад">←</button>' : ''}<h1>${E(t)}</h1>${extra}${sndOn() ? '<button data-a="sstop" aria-label="Зупинити музику" title="Зупинити музику">■</button>' : ''}</div>`;
+  $('#top').innerHTML = `<div class="bar">${back ? '<button data-a="back" aria-label="Назад">←</button>' : ''}<h1>${E(t)}</h1>${extra}</div>`;
   document.title = t + ' · Гримуар 5e';
 };
 const opts = (o, v, first) => (first != null ? `<option value="">${first}</option>` : '')
@@ -75,7 +75,7 @@ function card(s, f, ch, mode) {
 const fCount = f => ['lvl', 'src', 'school', 'tags', 'sit', 'dt', 'time', 'misc', 'save'].reduce((n, k) => n + f[k].length, 0) + (f.cls ? 1 : 0);
 function toolbar(f, c) {
   const n = fCount(f), bySlot = ['dmg', 'heal'].includes(f.sort);
-  return `<div class="row"><input class="g" type="search" data-i="q" data-c="${E(c)}" value="${E(f.q)}" placeholder="Назва спелу" aria-label="Пошук"><a class="btn ${n ? 'p' : ''}" href="#/filter/${E(c)}">Фільтри${n ? ': ' + n : ''}</a></div>
+  return `<div class="row"><input class="g" type="search" data-i="q" data-c="${E(c)}" value="${E(f.q)}" placeholder="Назва спелу" aria-label="Пошук"><a class="btn fl ${n ? 'p' : ''}" href="#/filter/${E(c)}">Фільтри${n ? ': ' + n : ''}</a></div>
   <div class="row tools"><label class="srt g"><span>Спершу</span><select data-i="sort" data-c="${E(c)}">${opts(SORT, f.sort)}</select></label>${bySlot ? `<label class="srt g"><span>Слот</span><select data-i="slot" data-c="${E(c)}"><option value="0">звичайний</option>${range(1, 9).map(n => `<option value="${n}"${f.slot === n ? ' selected' : ''}>${n} круг</option>`).join('')}</select></label>` : ''}</div><div id="list"></div>`;
 }
 function drawList(c) {
@@ -190,7 +190,7 @@ const CT = {
 /* ---------- Екрани ---------- */
 const V = {
   new: (...a) => newV(...a),
-  ...LOOTV, ...HEROV, ...MASTERV, ...ADVV, ...MUSICV,
+  ...LOOTV, ...HEROV, ...MASTERV, ...ADVV,
   spells() {
     head('Спели', 0, '<button data-a="go" data-v="#/edit/new" aria-label="Додати свій спел">+</button>');
     $('#main').innerHTML = toolbar(db.f, 'main');
@@ -206,7 +206,7 @@ const V = {
     head('Фільтри', 1);
     $('#main').innerHTML = `<div data-c="${E(c)}" id="fl">`
       + (ch ? sec('Доступність', `<label class="row"><input type="checkbox" data-i="all" data-c="${E(c)}" ${f.all ? 'checked' : ''}><span class="g">Показувати спели інших класів і вищих кругів</span></label>`)
-        : sec('Клас', chips(CASTERS, [f.cls], 'fcls') + (f.cls && Object.keys(subsOf(f.cls)).some(k => SRD.sub[k].spells.length) ? `<h3>Разом зі спелами підкласу</h3>${chips(only(subsOf(f.cls), k => SRD.sub[k].spells.length), [f.sub], 'fsub')}` : '')))
+        : sec('Клас', chips({ ...CASTERS, ...only(SUB, k => WSUB[k]) }, [f.cls], 'fcls') + (WSUB[f.cls] ? `<p class="mut" style="margin:8px 0 0">${WSUB[f.cls]} бере спели зі списку мага, до 4 круга.</p>` : '') + (f.cls && Object.keys(subsOf(f.cls)).some(k => SRD.sub[k].spells.length) ? `<h3>Разом зі спелами підкласу</h3>${chips(only(subsOf(f.cls), k => SRD.sub[k].spells.length), [f.sub], 'fsub')}` : '')))
       + g('Круг', Object.fromEntries(range(0, 9).map(n => [n, n])), 'lvl') + g('Призначення', TAG, 'tags') + g('Де допоможе', SIT, 'sit')
       + g('Джерело', srcs, 'src', k => have.has(k) ? '' : 'dim') + g('Школа', SCHOOL, 'school') + g('Тип шкоди', DT, 'dt')
       + g('Час накладання', TIME, 'time') + g('Рятунок', AB, 'save') + g('Інше', MISC, 'misc')
@@ -230,7 +230,7 @@ const V = {
       + d('Час', E(timeT(s.time)) + (s.rit ? ' (можна ритуалом)' : '')) + d('Дистанція', E(rangeT(s.range))) + d('Зона', E(areaT(s.area)))
       + d('Компоненти', [...s.comp].map(c => ({ V: 'голос', S: 'жест', M: 'матеріал' })[c]).join(', ') + (s.mat ? ` <span class="mut">(${E(s.mat)})</span>` : ''))
       + d('Тривалість', E(durT(s.dur)) + (s.conc ? ', <b>концентрація</b>' : '')) + d('Рятунок', s.save ? AB[s.save] + (s.half ? ' (успіх: половина шкоди)' : '') : '')
-      + d('Атака', s.atk ? s.atk === 'melee' ? 'Ближня атака закляттям' : 'Дальня атака закляттям' : '') + d('Класи', s.cls.map(c => CLS[c]).join(', ')) + '</dl></section>'
+      + d('Атака', s.atk ? s.atk === 'melee' ? 'Ближня атака закляттям' : 'Дальня атака закляттям' : '') + d('Класи', s.cls.map(c => CLS[c]).join(', ')) + d('Підкласи', s.lvl < 5 && s.cls.includes('wizard') ? Object.keys(WSUB).map(k => `${SUB[k]} (${WSUB[k].toLowerCase()})`).join(', ') : '') + '</dl></section>'
       + (s.dmg || s.heal ? sec('Числа', (s.dmg ? tbl('Шкода' + (s.dmg.types.length ? ': ' + s.dmg.types.map(t => DT[t].toLowerCase()).join(', ') : ''), s.dmg.at) + (dn ? `<p class="mut">${E(dn)}.</p>` : '') : '')
         + (s.heal ? tbl(['aid', 'false-life'].includes(s.id) ? 'Додаткові хіти' : 'Лікування', s.heal) : '')
         + (hasMod && !ch ? '<p class="mut">МОД — твій модифікатор. Тут середнє пораховане без нього. Відкрий спел зі сторінки персонажа, щоб він врахувався.</p>' : '')) : '')
@@ -392,10 +392,10 @@ const V = {
   }
 };
 const NAV = [['spells', 'Спели', 'M3 5c4-1 7 0 9 2 2-2 5-3 9-2v14c-4-1-7 0-9 2-2-2-5-3-9-2zM12 7v14'], ['weapons', 'Речі', 'M20 4h-4L7 13l4 4 9-9zM5 12l7 7M8 16l-4 4'], ['chars', 'Герої', 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-5 4-7 8-7s8 2 8 7'], ['master', 'Майстру', 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 3l-4.500 8h9zM7.500 11L12 21l4.500-10'], ['new', 'Новачкам', 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.5 8.5l-2 5-5 2 2-5z'], ['more', 'Ще', 'M4 7h16M4 12h16M4 17h16']];
-const PARENT = { filter: 'spells', spell: 'spells', edit: 'spells', char: 'chars', charedit: 'chars', pick: 'chars', folder: 'folders', folders: 'more', ref: 'more', weapon: 'weapons', wedit: 'weapons', items: 'weapons', item: 'weapons', loot: 'weapons', heroes: 'chars', monsters: 'master', monster: 'master', adv: 'master', music: 'master' };
+const PARENT = { filter: 'spells', spell: 'spells', edit: 'spells', char: 'chars', charedit: 'chars', pick: 'chars', folder: 'folders', folders: 'more', ref: 'more', weapon: 'weapons', wedit: 'weapons', items: 'weapons', item: 'weapons', loot: 'weapons', heroes: 'chars', monsters: 'master', monster: 'master', adv: 'master' };
 
 /* ---------- Маршрути ---------- */
-const scrolls = {}, KEEP = ['spells', 'chars', 'char', 'pick', 'folder', 'folders', 'ref', 'weapons', 'new', 'items', 'loot', 'heroes', 'master', 'monsters', 'monster', 'adv', 'music'];
+const scrolls = {}, KEEP = ['spells', 'chars', 'char', 'pick', 'folder', 'folders', 'ref', 'weapons', 'new', 'items', 'loot', 'heroes', 'master', 'monsters', 'monster', 'adv'];
 let cur = location.hash, depth = 0;
 const parts = () => { try { return location.hash.replace(/^#\//, '').split('/').map(decodeURIComponent); } catch (e) { return ['spells']; } };
 function render(keep) {
@@ -419,7 +419,7 @@ const done = () => { save(); render(1); };
 function setTag(k, v) { const s = getS(parts()[1]), o = { tags: tagsOf(s), sit: sitOf(s) }; o[k] = togS(o[k], v); db.ov[s.id] = o; done(); }
 function togSpell(c, id) { if (c.spells[id]) delete c.spells[id]; else c.spells[id] = { prep: false, free: false }; }
 const ACT = {
-  ...NEWA, ...LOOTA, ...HEROA, ...MASTERA, ...ADVA, ...MUSICA, back, go,
+  ...NEWA, ...LOOTA, ...HEROA, ...MASTERA, ...ADVA, back, go,
   theme() { db.dark = !db.dark; done(); },
   reset(c) { const f = ctxF(c); Object.assign(f, blankF(), { sort: f.sort }); done(); },
   tagedit() { tagEdit = !tagEdit; render(1); },

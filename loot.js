@@ -223,7 +223,7 @@ const LOOTV = {
   items() {
     head('Магічні речі');
     const n = itf.t.length + itf.r.length + !!itf.cls + !!itf.att + !!itf.src;
-    $('#main').innerHTML = TABS('items') + `<div class="row"><input class="g" type="search" data-i="iq" value="${E(itf.q)}" placeholder="Назва предмета" aria-label="Пошук предмета"></div><details data-k="itf" ${openK === 'itf' ? 'open' : ''}><summary>Фільтри${n ? ': ' + n : ''}</summary><h3>Вид</h3>${chips(IT, itf.t, 'itt')}<h3>Рідкість</h3>${chips(RAR, itf.r, 'itr')}<h3>Кому пасує</h3>${chips(CLS, [itf.cls], 'itc')}<h3>Налаштування</h3>${chips({ y: 'Потрібне', n: 'Не потрібне' }, [itf.att], 'ita')}<h3>Книга</h3>${chips({ base: 'Базові правила', new: 'Таша, Занатар, Майстер' }, [itf.src], 'itsrc')}</details><label class="srt" style="margin:4px 0 10px"><span>Спершу</span><select data-i="isort">${opts({ name: 'за назвою', rar: 'за рідкістю', type: 'за видом' }, itf.sort)}</select></label><div id="list"></div>`;
+    $('#main').innerHTML = TABS('items') + `<div class="row"><input class="g" type="search" data-i="iq" value="${E(itf.q)}" placeholder="Назва предмета" aria-label="Пошук предмета"></div><div class="sel2"><label class="f">Вид<select data-i="itt1">${opts(IT, itf.t.length === 1 ? itf.t[0] : '', itf.t.length > 1 ? 'Кілька видів' : 'Усі види')}</select></label><label class="f">Рідкість<select data-i="itr1">${opts(RAR, itf.r.length === 1 ? itf.r[0] : '', itf.r.length > 1 ? 'Кілька' : 'Будь-яка')}</select></label></div><details data-k="itf" ${openK === 'itf' ? 'open' : ''}><summary>Більше фільтрів${n ? ': ' + n : ''}</summary><h3>Вид</h3>${chips(IT, itf.t, 'itt')}<h3>Рідкість</h3>${chips(RAR, itf.r, 'itr')}<h3>Кому пасує</h3>${chips(CLS, [itf.cls], 'itc')}<h3>Налаштування</h3>${chips({ y: 'Потрібне', n: 'Не потрібне' }, [itf.att], 'ita')}<h3>Книга</h3>${chips({ base: 'Базові правила', new: 'Таша, Занатар, Майстер' }, [itf.src], 'itsrc')}</details><label class="srt" style="margin:4px 0 10px"><span>Спершу</span><select data-i="isort">${opts({ name: 'за назвою', rar: 'за рідкістю', type: 'за видом' }, itf.sort)}</select></label><div id="list"></div>`;
     drawIt();
   },
   item(id) {
@@ -260,6 +260,7 @@ function lprev() {
   return `<b>${amtName(c.s)}.</b> Приблизно на ${uaN(nice(g * .7))}–${uaN(nice(g * 1.3))} зм. Магічних речей: ${x < 1 ? `шанс ${Math.round(x * 100)}%` : x % 1 < .05 ? n : `${n}–${n + 1}`}.`;
 }
 const ldone = () => { save(); render(1); };
+document.addEventListener('change', e => { const k = { itt1: 't', itr1: 'r' }[e.target.dataset.i]; if (k) { itf[k] = e.target.value ? [e.target.value] : []; render(1); } });
 const LOOTA = {
   rtab: v => replaceTab(v),
   itt(v) { itf.t = tog(itf.t, v); render(1); }, itr(v) { itf.r = tog(itf.r, v); render(1); }, itc(v) { itf.cls = itf.cls === v ? '' : v; render(1); }, ita(v) { itf.att = itf.att === v ? '' : v; render(1); }, itsrc(v) { itf.src = itf.src === v ? '' : v; render(1); },

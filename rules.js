@@ -23,7 +23,7 @@ const KEY = 'grimoire5e.v1';
 const int = (v, lo, hi, d) => { v = parseInt(v, 10); return isNaN(v) ? d : Math.min(hi, Math.max(lo, v)); };
 const fixSit = s => [...new Set(s.replace(/[DWR]/g, 'O'))].filter(c => SIT[c]).join(''); // старі мітки «підземелля, подорож, привал»
 const blankF = () => ({ q: '', cls: '', sub: '', lvl: [], src: [], school: [], tags: [], sit: [], dt: [], time: [], misc: [], save: [], sort: 'name', slot: 0, all: false });
-const blankDb = () => ({ chars: [], folders: [], custom: [], wcustom: [], ov: {}, loot: typeof fixLoot === 'function' ? fixLoot() : null, adv: typeof fixAdv === 'function' ? fixAdv() : null, snd: typeof fixSnd === 'function' ? fixSnd() : null, dark: matchMedia('(prefers-color-scheme:dark)').matches, xl: false, f: blankF() });
+const blankDb = () => ({ chars: [], folders: [], custom: [], wcustom: [], ov: {}, loot: typeof fixLoot === 'function' ? fixLoot() : null, adv: typeof fixAdv === 'function' ? fixAdv() : null, dark: matchMedia('(prefers-color-scheme:dark)').matches, xl: false, f: blankF() });
 
 /* Приводить збережені чи імпортовані дані до правильної форми */
 function clean(x) {
@@ -38,7 +38,7 @@ function clean(x) {
   return {
     dark: typeof x.dark === 'boolean' ? x.dark : b.dark, xl: !!x.xl, f,
     loot: typeof fixLoot === 'function' ? fixLoot(x.loot) : x.loot, // loot.js вантажиться пізніше й перевірить сам
-    adv: typeof fixAdv === 'function' ? fixAdv(x.adv) : x.adv, snd: typeof fixSnd === 'function' ? fixSnd(x.snd) : x.snd,
+    adv: typeof fixAdv === 'function' ? fixAdv(x.adv) : x.adv,
     chars: arr(x.chars).filter(c => c && c.id).map(c => ({
       id: str(c.id), name: str(c.name) || 'Без імені', cls: pick(c.cls, CLS, 'wizard'), sub: str(c.sub), subName: str(c.subName),
       land: pick(c.land, LAND, 'forest'), level: int(c.level, 1, 20, 1),
@@ -141,6 +141,9 @@ function at(tbl, s, slot, clv) {
 }
 const subSpells = (sub, land, lvl = 20) => (SRD.sub[sub]?.spells || []).filter(p => p[1] <= lvl && (!p[2] || !land || p[2] === land)).map(p => p[0]);
 
+/* Підкласи без власного списку: беруть спели мага до 4 круга */
+const WSUB = { eldritchknight: 'Воїн', trickster: 'Розбійник' };
+
 /* Усередині однієї групи фільтрів діє «або», між групами — «і» */
 function filterS(f, ch) {
   const q = f.q.trim().toLowerCase();
@@ -148,7 +151,7 @@ function filterS(f, ch) {
   const extra = new Set(f.sub ? subSpells(f.sub) : []), mod = ch ? cmod(ch) : 0, clv = ch?.level;
   const misc = { conc: s => s.conc, noconc: s => !s.conc, rit: s => s.rit, nomat: s => !s.comp.includes('M'), nov: s => !s.comp.includes('V'), aoe: s => s.area, rep: s => s.dmg?.rep, atk: s => s.atk, mine: s => s.mine };
   const L = all().filter(s => (!q || (s.uk + ' ' + s.en + ' ' + (s.ru || '')).toLowerCase().includes(q))
-    && (ch ? f.all || avail(ch, s) : !f.cls || s.cls.includes(f.cls) || db.xl && s.xl?.includes(f.cls) || extra.has(s.id))
+    && (ch ? f.all || avail(ch, s) : !f.cls || (WSUB[f.cls] ? s.lvl < 5 && s.cls.includes('wizard') : s.cls.includes(f.cls)) || db.xl && s.xl?.includes(f.cls) || extra.has(s.id))
     && has(f.lvl, s.lvl) && has(f.src, s.src) && has(f.school, s.school) && any(f.tags, tagsOf(s)) && any(f.sit, sitOf(s))
     && (!f.dt.length || f.dt.some(t => s.dmg?.types.includes(t))) && has(f.time, timeK(s.time)) && has(f.save, s.save)
     && f.misc.every(m => misc[m]?.(s)) && (!f.slot || s.lvl <= f.slot));
