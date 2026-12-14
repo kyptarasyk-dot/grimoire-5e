@@ -298,13 +298,13 @@ const V = {
         : `<input type="number" inputmode="numeric" min="1" max="30" data-ab="${a}" value="${c.ab[a]}" aria-label="${AB[a]}">`;
     const asi = asiMax(c), used = asiUsed(c);
     $('#main').innerHTML = `<section><label class="f">Ім'я<input data-d="name" value="${E(c.name)}" maxlength="60"></label><label class="f">Рівень<select data-d="level">${opts(Object.fromEntries(range(1, 20).map(n => [n, n])), c.level)}</select></label></section>`
-      + sec('Клас', chips(CLS, [c.cls], 'ecls')
+      + sec('Клас', '<button class="btn fl w gask" data-a="gquiz">🎲 Не знаю, ким бути. Міні-тест</button><p class="mut">Торкни клас, і він розкаже про себе.</p>' + chips(CLS, [c.cls], 'ecls')
         + `<h3>Підклас${bang(c.level >= sl && !c.sub)}</h3>${c.level < sl ? `<p class="mut">Почне діяти з ${sl} рівня. Можеш обрати вже зараз або потім.</p>` : ''}${Object.keys(subsOf(c.cls)).map(k => radio('esub', k, c.sub === k, SUB[k], SRD.sub[k].sum, bk(SRD.sub[k].src))).join('')}${radio('esub', 'other', c.sub === 'other', 'Інший', 'Впишу назву сам')}${c.sub === 'other' ? `<label class="f">Назва підкласу<input data-d="subName" value="${E(c.subName)}" maxlength="60"></label>` : ''}${c.sub === 'land' ? `<h3>Місцевість${bang(!c.land)}</h3>${chips(LAND, [c.land], 'eland')}` : ''}`)
       + sec('Раса' + bang(!R), `${chips(Object.fromEntries(Object.entries(RB).map(([k, r]) => [k, r[0]])), [baseR(c.race)], 'erace')}${c.race && RB[baseR(c.race)][1].length > 1 ? `<h3>Різновид</h3>${RB[baseR(c.race)][1].map(k => radio('esubr', k, c.race === k, SRD.races[k].uk, raceLine(SRD.races[k]))).join('')}` : ''}${R ? `<p class="mut">${raceLine(R)}<br>${E(R.d)}</p>${moreD(R.uk, R.d)}` : ''}${R?.any ? `<h3>+1 до ${R.any} характеристик${bang((c.rch?.length || 0) < R.any)}</h3>${chips(only(AB, a => !R.ab[a]), c.rch, 'erch')}` : ''}`)
       + sec('Передісторія' + bang(!B), `<select data-d="bg" aria-label="Передісторія">${opts(Object.fromEntries(Object.entries(SRD.bgs).map(([k, r]) => [k, r.uk])), c.bg, 'Не обрано')}</select>${B ? `<p class="mut">Навички: ${B.sk.map(k => SKILL[k][0]).join(', ')}. ${E(B.t)}.<br>${E(B.d)}</p>${moreD(B.uk, B.d)}` : ''}`)
-      + sec('Характеристики', chips({ std: '15 14 13 12 10 8', buy: '27 очок', man: 'Вручну' }, [c.method], 'method')
+      + sec('Характеристики', chips({ std: '15 14 13 12 10 8', buy: '27 очок', man: 'Вручну' }, [c.method], 'method') + '<button class="btn fl w gask" data-a="gaq">🎲 Розстав за мене. Міні-тест</button>'
         + `<p class="mut">${{ std: 'Стандартний набір: розстав шість чисел. Якщо обрати зайняте число, характеристики поміняються місцями.', buy: `Купівля очок: від 8 до 15, витрачено ${spent} з 27.`, man: 'Впиши свої числа, наприклад після кидків 4d6.' }[c.method]}</p>`
-        + `<div class="abs"><span></span><small>База</small><small>Раса</small><small>${asi ? 'Рівні' : ''}</small><small>Разом</small>${ABS.map(a => `<b>${AB[a]}${key === a ? ' ✦' : ''}</b>${abIn(a)}<span>${raceBon(c, a) ? '+' + raceBon(c, a) : ''}</span>${asi ? `<button class="upb" data-a="up" data-v="${a}" aria-label="Підвищення: ${AB[a]}">+${c.up[a]}</button>` : '<span></span>'}<strong>${abF(c, a)} <small>(${sg(amod(abF(c, a)))})</small></strong>`).join('')}</div>`
+        + '<p class="mut">Торкни назву, щоб дізнатися, навіщо вона.</p>' + `<div class="abs"><span></span><small>База</small><small>Раса</small><small>${asi ? 'Рівні' : ''}</small><small>Разом</small>${ABS.map(a => `<button class="abq" data-a="gab" data-v="${a}" aria-label="${AB[a]}: що це"><b>${AB[a]}${key === a ? ' ✦' : ''}</b><small class="${gImp(c.cls, a) < 2 ? 'top' : ''}">${GI[gImp(c.cls, a)]}</small></button>${abIn(a)}<span>${raceBon(c, a) ? '+' + raceBon(c, a) : ''}</span>${asi ? `<button class="upb" data-a="up" data-v="${a}" aria-label="Підвищення: ${AB[a]}">+${c.up[a]}</button>` : '<span></span>'}<strong>${abF(c, a)} <small>(${sg(amod(abF(c, a)))})</small></strong>`).join('')}</div>`
         + (key ? '<p class="mut">✦ — від цієї характеристики залежить магія.</p>' : '') + (asi ? `<p class="${used > asi ? 'over' : 'mut'}">${bang(used < asi)} Підвищення за рівні: ${used} з ${asi} очок (риса коштує 2). Натискай числа у стовпці «Рівні», щоб додати. Коли очки скінчаться, натиск скидає число до нуля.</p>` : '')
         + (c.method !== 'man' ? `<button class="btn" data-a="best">Розставити для класу «${CLS[c.cls]}»</button>` : ''))
       + (row(c) || K.lv ? sec('Магія', nowH(c) + progH(c)) : '')
@@ -444,7 +444,7 @@ const done = () => { save(); render(1); };
 function setTag(k, v) { const s = getS(parts()[1]), o = { tags: tagsOf(s), sit: sitOf(s) }; o[k] = togS(o[k], v); db.ov[s.id] = o; done(); }
 function togSpell(c, id) { if (c.spells[id]) delete c.spells[id]; else c.spells[id] = { prep: false, free: false }; }
 const ACT = {
-  ...NEWA, ...LOOTA, ...HEROA, ...MASTERA, ...ADVA, ...SECRETA, back, go,
+  ...NEWA, ...LOOTA, ...HEROA, ...MASTERA, ...ADVA, ...SECRETA, ...GUIDEA, back, go,
   theme() { db.dark = !db.dark; done(); },
   reset(c) { const f = ctxF(c); Object.assign(f, blankF(), { sort: f.sort }); done(); },
   tagedit() { tagEdit = !tagEdit; render(1); },
@@ -462,7 +462,7 @@ const ACT = {
   ctab(v) { ctab = v; render(); },
   fcls(v) { const f = db.f; f.cls = f.cls === v ? '' : v; f.sub = ''; done(); },
   fsub(v) { const f = db.f; f.sub = f.sub === v ? '' : v; done(); },
-  ecls(v) { draft.cls = v; draft.sub = ''; if (draft.for === 'new' && draft.method === 'std') applyBest(draft); render(1); },
+  ecls(v, quiet) { if (draft.cls !== v) { draft.cls = v; draft.sub = ''; if (draft.for === 'new' && draft.method === 'std') applyBest(draft); render(1); } if (!quiet) GUIDEA.gcls(v); },
   esub(v) { draft.sub = draft.sub === v ? '' : v; render(1); },
   eland(v) { draft.land = v; render(1); },
   erch(v) { draft.rch = tog(draft.rch, v).slice(-raceOf(draft).any); render(1); },
