@@ -182,6 +182,17 @@ console.log(out.length, 'спелів,', out.filter(s => s.dmg).length, 'з да
 for (const c in cls) if (cls[c].lv) console.log(c, cls[c].ability, 'L5', JSON.stringify(cls[c].lv[4]), 'L20', JSON.stringify(cls[c].lv[19]));
 for (const i of ['scorching-ray', 'ice-storm', 'flame-strike', 'eldritch-blast', 'disintegrate']) console.log(i, JSON.stringify(out.find(s => s.id === i).dmg));
 
+/* Поради щодо спелів і повні описи вмінь із прикладами: теж окремий файл */
+const rec = { cls: {}, sub: {} }, full = {};
+{ let m = 'sub'; for (const l of fs.readFileSync(path.join(__dirname, 'rec.txt'), 'utf8').split(/\r?\n/)) { if (l === '## cls') m = 'cls'; if (!l || l[0] === '#') continue; const [k, w, s] = l.split('|'), L = s.split(' '); if (!(m === 'sub' ? sub : cls)[k]) throw Error('поради: ' + k); L.forEach(i => { if (!ids.has(i)) throw Error('поради ' + k + ': ' + i); }); rec[m][k] = m === 'sub' ? [w, L] : L; } }
+for (const f of fs.readdirSync(path.join(__dirname, 'full'))) { let k = ''; for (const l of fs.readFileSync(path.join(__dirname, 'full', f), 'utf8').split(/\r?\n/)) { if (l.startsWith('## ')) { k = l.slice(3); full[k] ??= {}; continue; } if (!l || l[0] === '#') continue; const p = l.split('|'); if (p.length !== 3) throw Error(f + ': ' + l.slice(0, 60)); full[k][p[0]] = [p[1], p[2]]; } }
+{ const miss = [], use = new Set(), chk = (k, n, w) => { const s = /^Знавець (огородження|призову|віщування|очарування|втілення|ілюзії|некромантії|перетворення)$/.test(n) ? 'Знавець школи' : n, x = full[k]?.[n] ? k + '|' + n : full['*']?.[s] ? '*|' + s : ''; x ? use.add(x) : miss.push(w + ' ' + n); if (x[0] === '*') (full[k] ??= {})[n] = full['*'][s]; };
+  for (const c in cls) [...cls[c].f, ...(cls[c].of || [])].forEach(f => chk(c, f[1], c)); for (const s in sub) sub[s].f.forEach(f => chk(s, f[1], s));
+  for (const o in PM.OPTS) PM.OPTS[o].l.forEach(f => chk(o, f[0], o)); PM.FEATS.forEach(f => chk('feats', f[0], 'риса')); for (const r of Object.values(PM.RACES)) chk('races', r.uk, 'раса'); for (const r of Object.values(PM.BGS)) chk('bgs', r.uk, 'передісторія');
+  for (const k in full) for (const n in full[k]) if (!use.has(k + '|' + n) && !use.has('*|' + n) && !/^Знавець /.test(n)) console.log('опис без уміння:', k, n);
+  console.log('без повного опису:', miss.length, miss.slice(0, process.env.MISS ? 999 : 5).join('; ')); delete full['*']; }
+fs.writeFileSync(path.join(__dirname, '..', 'app', 'full_data.js'), '// Згенеровано tools/build.js. Описи й поради власні.\nconst FULL=' + JSON.stringify(full) + ';\nconst REC=' + JSON.stringify(rec) + ';\n');
+
 /* Монстри: окремий файл, щоб основні дані не розросталися */
 const MON = require('./monsters.js')(new Set(out.map(s => s.id)));
 MON.warn.forEach(w => console.log('монстри:', w));

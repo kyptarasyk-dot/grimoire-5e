@@ -22,7 +22,7 @@ const SORT = { name: 'за назвою', dmg: 'найбільша шкода', 
 const KEY = 'grimoire5e.v1';
 const int = (v, lo, hi, d) => { v = parseInt(v, 10); return isNaN(v) ? d : Math.min(hi, Math.max(lo, v)); };
 const fixSit = s => [...new Set(s.replace(/[DWR]/g, 'O'))].filter(c => SIT[c]).join(''); // старі мітки «підземелля, подорож, привал»
-const blankF = () => ({ q: '', cls: '', sub: '', lvl: [], src: [], school: [], tags: [], sit: [], dt: [], time: [], misc: [], save: [], sort: 'name', slot: 0, all: false });
+const blankF = () => ({ q: '', cls: '', sub: '', lvl: [], src: [], school: [], tags: [], sit: [], dt: [], time: [], misc: [], save: [], sort: 'name', slot: 0, all: false, rec: 0 });
 const blankDb = () => ({ chars: [], folders: [], custom: [], wcustom: [], ov: {}, loot: typeof fixLoot === 'function' ? fixLoot() : null, adv: typeof fixAdv === 'function' ? fixAdv() : null, dark: matchMedia('(prefers-color-scheme:dark)').matches, xl: false, f: blankF() });
 
 /* Приводить збережені чи імпортовані дані до правильної форми */
@@ -144,13 +144,17 @@ const subSpells = (sub, land, lvl = 20) => (SRD.sub[sub]?.spells || []).filter(p
 /* Підкласи без власного списку: беруть спели мага до 4 круга */
 const WSUB = { eldritchknight: 'Воїн', trickster: 'Розбійник' };
 
+/* Радимо: що хвалять поширені гайди спільноти, плюс добірка під підклас */
+const recOf = (cls, sub) => { const s = REC.sub[sub], w = WSUB[cls] ? cls : WSUB[sub] ? sub : ''; return w ? { why: REC.sub[w][0], sub: REC.sub[w][1], L: REC.sub[w][1] } : { why: s?.[0], sub: s?.[1] || [], L: [...new Set([...(s?.[1] || []), ...(REC.cls[cls] || [])])] }; };
+const recF = (f, ch) => ch ? recOf(ch.cls, subOk(ch) ? ch.sub : '') : recOf(f.cls, f.sub);
+
 /* Усередині однієї групи фільтрів діє «або», між групами — «і» */
 function filterS(f, ch) {
   const q = f.q.trim().toLowerCase();
   const has = (a, v) => !a.length || a.includes(v), any = (a, str) => !a.length || a.some(v => str.includes(v));
   const extra = new Set(f.sub ? subSpells(f.sub) : []), mod = ch ? cmod(ch) : 0, clv = ch?.level;
-  const misc = { conc: s => s.conc, noconc: s => !s.conc, rit: s => s.rit, nomat: s => !s.comp.includes('M'), nov: s => !s.comp.includes('V'), aoe: s => s.area, rep: s => s.dmg?.rep, atk: s => s.atk, mine: s => s.mine };
-  const L = all().filter(s => (!q || (s.uk + ' ' + s.en + ' ' + (s.ru || '')).toLowerCase().includes(q))
+  const rc = f.rec ? recF(f, ch).L : null, misc = { conc: s => s.conc, noconc: s => !s.conc, rit: s => s.rit, nomat: s => !s.comp.includes('M'), nov: s => !s.comp.includes('V'), aoe: s => s.area, rep: s => s.dmg?.rep, atk: s => s.atk, mine: s => s.mine };
+  const L = all().filter(s => (!rc || rc.includes(s.id)) && (!q || (s.uk + ' ' + s.en + ' ' + (s.ru || '')).toLowerCase().includes(q))
     && (ch ? f.all || avail(ch, s) : !f.cls || (WSUB[f.cls] ? s.lvl < 5 && s.cls.includes('wizard') : s.cls.includes(f.cls)) || db.xl && s.xl?.includes(f.cls) || extra.has(s.id))
     && has(f.lvl, s.lvl) && has(f.src, s.src) && has(f.school, s.school) && any(f.tags, tagsOf(s)) && any(f.sit, sitOf(s))
     && (!f.dt.length || f.dt.some(t => s.dmg?.types.includes(t))) && has(f.time, timeK(s.time)) && has(f.save, s.save)
