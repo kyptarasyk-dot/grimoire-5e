@@ -192,10 +192,10 @@ const CT = {
     const mine = sorted(Object.keys(c.spells).filter(i => !auto.includes(i)).map(getS)), bad = badSp(c), by = {};
     mine.forEach(s => (by[s.lvl] ??= []).push(s));
     const left = limits(c).some(l => l.have < l.max);
-    return (!r ? sec('Магія', `<p style="margin:0">${CLS[c.cls]} не має власних заклинань${SRD.cls[c.cls].lv ? ' на цьому рівні' : ''}. Спели від раси чи риси можна додати зі сторінки спелу.</p>`)
+    return advH(c) + (!r ? sec('Магія', `<p style="margin:0">${CLS[c.cls]} не має власних заклинань${SRD.cls[c.cls].lv ? ' на цьому рівні' : ''}. Спели від раси чи риси можна додати зі сторінки спелу.</p>`)
       : sec('Магія', `<div class="stat"><div>Складність рятунку<b>${8 + p + m}</b></div><div>Атака закляттям<b>${sg(p + m)}</b></div><div>Найвищий круг<b>${top || '—'}</b></div></div>` + (top || r.c ? limH(c) : '') + nowH(c) + progH(c)
         + (bad.length ? `<p class="over">Недоступні на цьому рівні чи класі: ${bad.map(s => E(s.uk)).join(', ')}</p>` : '') + (top || r.c ? `<a class="btn ${left ? 'p' : ''} w" href="#/pick/${E(c.id)}">Вибрати спели${bang(left)}</a>` : ''))
-        + (top ? `<section><div class="row"><h2 class="g">Слоти</h2>${c.cls === 'warlock' ? '<button class="btn" data-a="rest" data-v="s">Короткий відпочинок</button>' : ''}<button class="btn" data-a="rest" data-v="l">Довгий відпочинок</button></div>${sl.map((n, i) => n ? `<div class="pips"><span>${i + 1} круг</span>${range(0, n - 1).map(k => { const x = k >= n - c.used[i + 1]; return `<button class="pip ${x ? 'used' : ''}" data-a="slot" data-v="${i + 1}:${x ? -1 : 1}" aria-label="${i + 1} круг, слот ${k + 1}: ${x ? 'витрачений' : 'вільний'}"><i></i></button>`; }).join('')}</div>` : '').join('')}</section>` : ''))
+        + (top ? `<section><div class="row"><h2 class="g">Слоти</h2>${c.cls === 'warlock' ? '<button class="btn" data-a="rest" data-v="s">Короткий відпочинок</button>' : ''}<button class="btn" data-a="rest" data-v="l">Довгий відпочинок</button></div>${c.cls === 'warlock' && top > 1 ? `<p class="mut">У чорнокнижника всі слоти одразу найвищого круга, тому нижчих тут нема. Це так задумано: слабші спели теж накладаєш ними, і багато з них стають сильнішими.${top > 5 ? ' Круги 6–9 це таїнства: кожне раз на довгий відпочинок.' : ''}</p>` : ''}${sl.map((n, i) => n ? `<div class="pips"><span>${i + 1} круг</span>${range(0, n - 1).map(k => { const x = k >= n - c.used[i + 1]; return `<button class="pip ${x ? 'used' : ''}" data-a="slot" data-v="${i + 1}:${x ? -1 : 1}" aria-label="${i + 1} круг, слот ${k + 1}: ${x ? 'витрачений' : 'вільний'}"><i></i></button>`; }).join('')}</div>` : '').join('')}</section>` : ''))
       + (mine.length ? `<h2>Обрані спели</h2>${c.cls === 'wizard' ? '<p class="mut">Зірочка позначає підготовлені на сьогодні.</p>' : ''}${Object.keys(by).map(l => `<h3>${lvlT(+l)}: ${by[l].length}</h3>${by[l].map(s => card(s, null, c, 'char')).join('')}`).join('')}` : '')
       + (auto.length ? `<h2>Отримані автоматично</h2><p class="mut">Їх дає ${[subS(c).length && `підклас «${E(subT(c))}»`, rs.length && `раса «${raceOf(c).uk}»`].filter(Boolean).join(' і ')}. Вони завжди готові й не займають ліміт.</p>${sorted(auto.map(getS)).map(s => card(s, null, c, 'char')).join('')}` : '');
   },
@@ -278,7 +278,7 @@ const V = {
     const magic = row(c) || autoS(c).length || Object.keys(c.spells).length;
     if (!magic && ctab === 'spells') ctab = 'fight';
     const td = todo(c);
-    $('#main').innerHTML = `<p style="margin:0 0 10px">${[R?.uk, `${CLS[c.cls]}, рівень ${c.level}`, E(subT(c)), c.sub === 'land' && LAND[c.land], SRD.bgs[c.bg]?.uk].filter(Boolean).join(' · ')}</p>
+    $('#main').innerHTML = `${c.level < 20 ? `<button class="btn lvb" data-a="lvlup" data-v="${E(id)}">⬆ Новий рівень</button>` : ''}<p style="margin:0 0 10px">${[R?.uk, `${CLS[c.cls]}, рівень ${c.level}`, E(subT(c)), c.sub === 'land' && LAND[c.land], SRD.bgs[c.bg]?.uk].filter(Boolean).join(' · ')}</p>
     ${td.some(x => x[0] === 'edit') ? `<a class="todo" href="#/charedit/${E(id)}">${bang(1)}<span>Ще не вибрано: ${td.filter(x => x[0] === 'edit').map(x => E(x[1])).join(', ')}</span></a>` : ''}<div class="tabs" role="tablist">${[['fight', 'Бій'], ['spells', 'Спели'], ['feat', 'Уміння'], ['main', 'Лист'], ['note', 'Нотатки']].filter(([k]) => k !== 'spells' || magic).map(([k, t]) => `<button role="tab" aria-selected="${ctab === k}" class="${ctab === k ? 'on' : ''}" data-a="ctab" data-v="${k}">${t}${bang(td.some(x => x[0] === k))}</button>`).join('')}</div>` + CT[ctab](c);
   },
 
@@ -444,7 +444,7 @@ const done = () => { save(); render(1); };
 function setTag(k, v) { const s = getS(parts()[1]), o = { tags: tagsOf(s), sit: sitOf(s) }; o[k] = togS(o[k], v); db.ov[s.id] = o; done(); }
 function togSpell(c, id) { if (c.spells[id]) delete c.spells[id]; else c.spells[id] = { prep: false, free: false }; }
 const ACT = {
-  ...NEWA, ...LOOTA, ...HEROA, ...MASTERA, ...ADVA, ...SECRETA, ...GUIDEA, ...MAKEA, back, go,
+  ...NEWA, ...LOOTA, ...HEROA, ...MASTERA, ...ADVA, ...SECRETA, ...GUIDEA, ...MAKEA, ...ADV3A, back, go,
   theme() { db.dark = !db.dark; done(); },
   reset(c) { const f = ctxF(c); Object.assign(f, blankF(), { sort: f.sort }); done(); },
   tagedit() { tagEdit = !tagEdit; render(1); },
