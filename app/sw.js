@@ -1,6 +1,6 @@
 // Дозволяє застосунку працювати без інтернету.
-const C = 'grimoire-19';
-const F = ['./', 'index.html', 'style.css', 'data.js', 'mon_data.js', 'desc_en.js', 'full_data.js', 'rules.js', 'combat.js', 'newbie.js', 'loot.js', 'heroes.js', 'master.js', 'adv_data.js', 'adv.js', 'ui.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const C = 'grimoire-20';
+const F = ['./', 'index.html', 'style.css', 'data.js', 'mon_data.js', 'desc_en.js', 'full_data.js', 'rules.js', 'combat.js', 'newbie.js', 'loot.js', 'heroes.js', 'master.js', 'adv_data.js', 'adv.js', 'secret.js', 'ui.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 // Сервер іноді віддає порожній файл із кодом 200. Такий не зберігаємо й не показуємо.
 const good = r => r.ok && r.headers.get('content-length') !== '0';
 const take = u => fetch(new Request(u, { cache: 'reload' })).then(r => good(r) ? r : fetch(u + '?n=' + Date.now(), { cache: 'reload' })).then(r => { if (!good(r)) throw Error('порожній файл ' + u); return r; });
